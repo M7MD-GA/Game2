@@ -410,7 +410,8 @@ function view(m,tx){
   if(m.t==='pause'){ring(m.left,m.total);if(m.v)clearInterval(ringT);overlay(m.v,()=>tx({t:'pause',v:false}));return}
   ring(m.left||0,m.total);pauseButton(m.run?()=>tx({t:'pause',v:true}):null);
   if(m.t==='msg')app.innerHTML=`<h1>${esc(m.v)}</h1>`;
-  if(m.t==='wait')app.innerHTML='<h1>دخلت ✔️</h1><p>الموجودين الحين، انتظر البداية</p>'+m.h;
+  if(m.t==='wait')app.innerHTML=`<h1>دخلت ✔️</h1><p>أنت بنفس الغرفة، انتظر البداية</p><div id="qr"></div><div class="big">${esc(m.code)}</div>`+m.h;
+  if(m.t==='wait'&&window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   if(m.t==='res')app.innerHTML=m.h;
   const q=m.q?`<h2>${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
@@ -491,7 +492,7 @@ function host(phones){
     <textarea id="own" rows="2" placeholder="أسئلتك (اختياري): السؤال|الجواب ، كل سؤال بسطر"></textarea><button id="go">ابدأ اللعبة</button>`;
     document.getElementById('own').value=old;
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
-    names().forEach(n=>n!==mine&&send(n,{t:'wait',h:boxes()}));
+    names().forEach(n=>n!==mine&&send(n,{t:'wait',h:last+boxes(),code,link}));
     if(phones){me=picker(document.getElementById('me'));document.getElementById('hn').oninput=e=>cfg.name=e.target.value}
     const need=()=>on().length+(phones&&!mine?1:0);
     const sh=document.getElementById('share');
