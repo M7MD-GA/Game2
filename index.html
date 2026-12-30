@@ -17,7 +17,20 @@ p{font-size:20px}
 button,input,textarea{font:inherit;font-size:20px;border:0;border-radius:12px;padding:14px;width:100%;margin:6px 0}
 input,textarea,.card{background:var(--card);color:var(--ink)}
 button{background:var(--hi);color:var(--ink);font-weight:700;cursor:pointer}
-.card select{font:inherit}
+section{background:#ffffff14;border-radius:16px;padding:12px;margin:14px 0}
+section h2{margin:0 0 10px;font-size:22px;color:var(--hi)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.opt{position:relative;cursor:pointer;flex:1 0 56px}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.opt span{display:block;padding:12px;border-radius:12px;border:4px solid #ffffff40;font-size:22px;font-weight:700;opacity:.65}
+.opt input:checked+span{border-color:var(--hi);opacity:1;box-shadow:0 0 0 2px var(--hi)}
+.opt input:focus-visible+span{outline:3px solid #fff}
+.tile{flex-basis:130px}
+.tile i{display:block;font-style:normal;font-size:56px}
+.space span{background:radial-gradient(circle at 70% 25%,#5b4bc4,#070b2e)}
+.zoo span{background:linear-gradient(160deg,#2f9e62,#12482c)}
+.tile input:checked+span::after{content:"✔️ مختارة";display:block;font-size:16px}
+button:disabled{opacity:.5}
 .card{border-radius:12px;padding:16px;margin:8px 0;font-size:24px}
 #qr{background:#fff;padding:16px;border-radius:12px;width:max-content;margin:12px auto}
 .ok{background:var(--ok)}
@@ -272,20 +285,21 @@ function host(){
     else send(n,{t:'msg',v:phase==='reveal'||phase==='end'?'شوف الشاشة الكبيرة 👀':'تم ✔️ انتظر الباقين'});
   }
   function lobby(){
+    const chips=(n,list)=>list.map(v=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${cfg[n]===v?'checked':''}><span>${v}</span></label>`).join('');
     if(phase!=='lobby')return;
     const old=document.getElementById('own')?.value||'';
     app.innerHTML=`<h1>لعبة الخدعة</h1><p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
     <p>${names().map(esc).join('، ')||'بانتظار اللاعبين'}</p>
-    <div class="card">${Object.keys(CATS).map(k=>`<label><input type="checkbox" class="cat" value="${k}" style="width:auto" ${cfg.cats.includes(k)?'checked':''}> ${k}</label> `).join(' ')}
-    <br>الجولات <select id="rounds">${[5,10,15,20].map(n=>`<option ${n===cfg.rounds?'selected':''}>${n}</option>`).join('')}</select>
-    اللاعبين المطلوبين <select id="need">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===cfg.need?'selected':''}>${n}</option>`).join('')}</select></div>
+    <section><h2>١. اختر الفئة</h2><div class="row">${Object.keys(CATS).map(k=>`<label class="opt tile ${k==='الفضاء'?'space':'zoo'}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span><i>${k==='الفضاء'?'🚀🪐':'🦁🐘'}</i>${k}</span></label>`).join('')}</div></section>
+    <section><h2>٢. عدد الجولات</h2><div class="row">${chips('rounds',[5,10,15,20])}</div></section>
+    <section><h2>٣. عدد اللاعبين المطلوب</h2><div class="row">${chips('need',[1,2,3,4,5,6,7,8])}</div></section>
     <textarea id="own" rows="2" placeholder="أسئلتك (اختياري): السؤال|الجواب ، كل سؤال بسطر"></textarea><button id="go">ابدأ اللعبة</button>`;
     document.getElementById('own').value=old;
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
     const go=document.getElementById('go');
-    const upd=()=>{cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+document.getElementById('rounds').value;cfg.need=+document.getElementById('need').value;
+    const upd=()=>{cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]:checked').value;cfg.need=+app.querySelector('[name=need]:checked').value;
       go.disabled=on().length<cfg.need||!cfg.cats.length;go.textContent=go.disabled?`ابدأ (دخل ${on().length} من ${cfg.need}، واختر فئة)`:'ابدأ اللعبة'};
-    app.querySelectorAll('.cat,select').forEach(x=>x.onchange=upd);upd();
+    app.querySelectorAll('.opt input').forEach(x=>x.onchange=upd);upd();
     go.onclick=()=>{
       if(on().length<cfg.need||!cfg.cats.length)return;
       const own=document.getElementById('own').value;
