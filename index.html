@@ -31,6 +31,10 @@ section h2{margin:0 0 10px;font-size:22px;color:var(--hi)}
 .zoo span{background:linear-gradient(160deg,#2f9e62,#12482c)}
 .tile input:checked+span::after{content:"✔️ مختارة";display:block;font-size:16px}
 button:disabled{opacity:.5}
+.card{position:relative;margin-top:28px}
+.pins{position:absolute;top:-24px;left:8px;display:flex;direction:ltr}
+.pins span{width:52px;height:52px;border-radius:50%;background:#2b1055;border:3px solid var(--hi);display:flex;align-items:center;justify-content:center}
+.pins span+span{margin-left:-10px}
 #ov{position:fixed;inset:0;background:#000d;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}
 #ov[hidden],#pz[hidden]{display:none}
 #pz{width:auto;background:#ffffff30;color:#fff}
@@ -448,7 +452,7 @@ function host(phones){
     if(phase==='end')h='<h1>انتهت اللعبة 🏆</h1>'+boxes()+'';
     if(phase==='reveal'){
       h+=opts.map((o,k)=>{const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k);
-        return`<div class="card ${good?'ok':''}">${esc(o.text)}<br><small>${good?'✔️ الجواب الصحيح':'خدعة: '+(o.by.map(n=>av(P[n].av,36)+esc(n)).join(' ')||'🤖 الكمبيوتر')}${who.length?' | اختاره: '+who.map(n=>av(P[n].av,36)+esc(n)).join(' '):''}</small></div>`}).join('');
+        return`<div class="card ${good?'ok':''}">${esc(o.text)}<br><small>${good?'✔️ الجواب الصحيح':'خدعة: '+(o.by.map(esc).join('، ')||'🤖 الكمبيوتر')}</small><div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('');
       h+='<h2>النقاط</h2>'+boxes()+'';
     }
     if(phase==='write'||phase==='vote')h+=boxes();
