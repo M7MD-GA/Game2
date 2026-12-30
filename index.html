@@ -479,9 +479,9 @@ function host(phones){
   }
   function lobby(){
     const chips=(n,list)=>list.map(v=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${cfg[n]===v?'checked':''}><span>${v}</span></label>`).join('');
-    if(phase!=='lobby')return;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
+    if(phase!=='lobby')return;back.hidden=true;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     const old=document.getElementById('own')?.value||'';
-    app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${phones?`<input id="hn" maxlength="14" placeholder="اسمك" value="${esc(mine||cfg.name||'')}"><div id="me"></div>`:''}<p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
+    app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${phones?`<input id="hn" maxlength="14" placeholder="اسمك" value="${esc(mine||cfg.name||'')}"><div id="me"></div>`:''}${last}<p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
     <p>${names().length?boxes():'بانتظار اللاعبين'}</p>
     <div class="row">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
     <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة</summary><div class="row">${Object.keys(CATS).map(k=>`<label class="opt tile ${{الفضاء:'space',الحيوانات:'zoo','أهل البيت':'zoo'}[k]||'space'}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span><i>${{الفضاء:'🚀🪐',الحيوانات:'🦁🐘','أهل البيت':'🕌'}[k]||'🎮🕹️'}</i>${k}</span></label>`).join('')}</div></details>
@@ -507,14 +507,20 @@ function host(phones){
     go.onclick=()=>{
       if(need()<cfg.need||!cfg.cats.length)return;
       if(phones){if(!mine){mine=document.getElementById('hn').value.trim()||'القائد';while(P[mine])mine+='٢';P[mine]={score:0,c:local};local.n=mine}P[mine].av=me.slice()}
-      own=document.getElementById('own').value;deal();i=0;write();
+      own=document.getElementById('own').value;names().forEach(n=>P[n].score=0);deal();i=0;write();
     };
   }
   let own='';
   function deal(){qs=mix((own.includes('|')?own:cfg.cats.map(k=>CATS[k]).join('\n')).split('\n').filter(l=>l.includes('|')).map(l=>l.split('|').map(s=>s.trim()))).slice(0,cfg.rounds);}
+  let last='';
+  function toLobby(){
+    clearInterval(timer);setPause(false);if(phase==='reveal')last='<h2>نتيجة آخر لعبة</h2>'+boxes();
+    phase='lobby';lobby();
+  }
+  hostBack=toLobby;
   function clock(s,done){clearInterval(timer);left=s;total=s;ring(s,s);timer=setInterval(()=>{if(paused)return;left--;if(left<=0)done()},1000)}
   const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}${(phase==='write'&&P[n].ans)||(phase==='vote'&&P[n].vote!=null)?' ✔️':''}</span>`)).join('')+'</div>';
-  function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
+  function write(){back.hidden=false;phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
   function vote(){
     phase='vote';const m={};
     const add=(t,by)=>{const k=norm(t);m[k]=m[k]||{text:t,by:[]};if(by)m[k].by.push(by)};
@@ -531,7 +537,7 @@ function host(phones){
     names().forEach(n=>{const o=opts[P[n].vote];if(!o)return;
       if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind!=='bluff'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
     names().forEach(sync);draw();
-    clock(cfg.rt,()=>{if(++i<qs.length)write();else{phase='end';clearInterval(timer);draw()}});
+    clock(cfg.rt,()=>{if(++i<qs.length)write();else toLobby()});
   }
   function draw(){
     if(phones&&(phase==='write'||phase==='vote'))return;
@@ -601,8 +607,8 @@ function player(code){
 }
 
 const back=document.getElementById('back');
-let inHost=false;
-back.onclick=()=>{if(inHost&&!confirm('ترجع؟ الغرفة بتنقفل'))return;history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
+let inHost=false,hostBack=null;
+back.onclick=()=>{if(inHost&&hostBack)return hostBack();if(inHost&&!confirm('ترجع؟ الغرفة بتنقفل'))return;history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
 if(location.protocol!=='https:'||!window.Peer){
   app.innerHTML='<h1>اللعبة ما تشتغل من الملف</h1><p>لا تفتح index.html من الواتساب. ارفعه على استضافة، وافتح الرابط اللي يبدأ بـ https في قوقل كروم، وتأكد إن الإنترنت شغال</p>';
 }
