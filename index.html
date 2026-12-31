@@ -546,7 +546,7 @@ function host(phones){
     app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${phones?`<input id="hn" maxlength="14" placeholder="اسمك" value="${esc(mine||cfg.name||'')}"><div id="me"></div>`:''}${last}<p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
     <p>${names().length?boxes():'بانتظار اللاعبين'}</p>
     <div class="row">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
-    <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة</summary><div class="row">${Object.keys(CATS).filter(k=>!SUB.includes(k)).map(k=>`<label class="opt tile ${{الفضاء:'space',الحيوانات:'zoo','أهل البيت':'zoo'}[k]||'space'}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span><i>${{الفضاء:'🚀🪐',الحيوانات:'🦁🐘','أهل البيت':'🕌'}[k]||'🎮🕹️'}</i>${k}</span></label>`).join('')}</div><p>أقسام أهل البيت</p><div class="row">${SUB.map(k=>`<label class="opt tile zoo"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span>🕌 ${k}</span></label>`).join('')}</div></details>
+    <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة</summary><div class="row">${Object.keys(CATS).filter(k=>!SUB.includes(k)).map(k=>`<label class="opt tile ${{الفضاء:'space',الحيوانات:'zoo','أهل البيت':'zoo'}[k]||'space'}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span><i>${{الفضاء:'🚀🪐',الحيوانات:'🦁🐘','أهل البيت':'🕌'}[k]||'🎮🕹️'}</i>${k}</span></label>`).join('')}</div><div id="subs"><p>أقسام أهل البيت (بدون اختيار = الكل)</p><div class="row">${SUB.map(k=>`<label class="opt tile zoo"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span>🕌 ${k}</span></label>`).join('')}</div></div></details>
     <details data-k="rounds" ${cfg.open.rounds?'open':''}><summary>عدد الجولات</summary><div class="row">${chips('rounds',[5,10,15,20])}</div></details>
     <details data-k="need" ${cfg.open.need?'open':''}><summary>عدد اللاعبين المطلوب</summary><div class="row">${chips('need',[1,2,3,4,5,6,7,8])}</div></details>
     ${[['qt','وقت السؤال وكتابة الخدعة'],['at','وقت اختيار الإجابة'],['rt','وقت عرض النتيجة']].map(([k,t])=>`<details data-k="${k}" ${cfg.open[k]?'open':''}><summary>${t} (ثانية)</summary><div class="row">${chips(k,[5,10,15,20,30,45,60,90,120])}</div></details>`).join('')}
@@ -560,6 +560,8 @@ function host(phones){
     sh.onclick=()=>{if(navigator.share)navigator.share({title:'لعبة الخدعة',url:link}).catch(()=>{});else navigator.clipboard.writeText(link).then(()=>sh.textContent='انتسخ الرابط ✔️').catch(()=>sh.textContent='انسخ الرابط من فوق')};
     const go=document.getElementById('go');
     const upd=()=>{
+      const open=app.querySelector('.cat[value="أهل البيت"]').checked;document.getElementById('subs').hidden=!open;
+      if(!open)SUB.forEach(k=>app.querySelector(`.cat[value="${k}"]`).checked=false);
       const ahl=['أهل البيت',...SUB].some(k=>app.querySelector(`.cat[value="${k}"]:checked`)),bl=app.querySelector('[name=kind][value=bluff]');
       bl.disabled=ahl;bl.parentNode.style.display=ahl?'none':'';if(ahl&&bl.checked)app.querySelector('[name=kind][value=speed]').checked=true;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]:checked').value;cfg.need=+app.querySelector('[name=need]:checked').value;cfg.kind=app.querySelector('[name=kind]:checked').value;
       ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]:checked`).value);
@@ -574,7 +576,7 @@ function host(phones){
   }
   let own='';const used=new Set();
   function deal(){
-    const all=(own.includes('|')?own:cfg.cats.map(k=>CATS[k]).join('\n')).split('\n').filter(l=>l.includes('|'));
+    const all=(own.includes('|')?own:cfg.cats.filter(k=>k!=='أهل البيت'||!cfg.cats.some(c=>SUB.includes(c))).map(k=>CATS[k]).join('\n')).split('\n').filter(l=>l.includes('|'));
     let pool=all.filter(l=>!used.has(l));if(pool.length<cfg.rounds){used.clear();pool=all}
     const pick=mix(pool).slice(0,cfg.rounds);pick.forEach(l=>used.add(l));
     qs=pick.map(l=>l.split('|').map(x=>x.trim()));
