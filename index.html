@@ -185,7 +185,7 @@ body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
 .ribbon{margin-top:-18px}
 #app .qbox{max-width:640px;margin:8px auto 14px;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:3px solid #ffe29a;outline:2px solid #ffe29a66;outline-offset:4px;background:linear-gradient(#7a2b2b,#4a1414);color:#fff4d0;font-size:clamp(24px,6.5vw,40px);line-height:1.5;box-shadow:var(--sh)}
 .gain{direction:ltr;display:block;margin:4px 0;padding:2px 10px;border-radius:12px;border:2px solid #ffe29a;background:linear-gradient(#2fa56f,#1d7049);color:#fff;font-style:normal;font-weight:800;font-size:18px;box-shadow:var(--sh);animation:gain .6s ease-out}
-#sb{position:fixed;inset:0;z-index:8;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}
+#sb{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 0,#6b431d 0,var(--bg) 70%) var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 #sb>div{width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;background:linear-gradient(#563418,#3a2210);border:4px solid #c99a3b;border-radius:22px;padding:16px;box-shadow:var(--sh)}
 #sb h2{margin:0 0 12px;font-size:30px}
 .sr{display:flex;align-items:center;gap:10px;margin:12px 0}
@@ -643,11 +643,11 @@ function countUp(){
   });
 }
 function hideBoard(){document.getElementById('sb')?.remove()}
-function showBoard(html){
+function showBoard(html,ok){
   hideBoard();
   const d=document.createElement('div');d.id='sb';d.setAttribute('role','dialog');
-  d.innerHTML=`<div><h2>النقاط</h2>${html}<button>تمام</button></div>`;
-  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);
+  d.innerHTML=`<div><h2>النقاط</h2>${html}${ok?'<button>تمام</button>':'<p>ننتظر صاحب الغرفة يضغط «تمام»</p>'}</div>`;
+  const b=d.querySelector('button');if(b)b.onclick=()=>{b.disabled=true;ok()};document.body.appendChild(d);
   countUp();
   requestAnimationFrame(()=>requestAnimationFrame(()=>d.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')));
 }
@@ -727,7 +727,7 @@ function host(phones,saved){
       if(phase!=='lobby')return;p.av=clean(m.av);
       if(okName(String(m.name))&&!rename(c.n,m.name))c.send({t:'nm',v:c.n,err:'الاسم مستخدم، اختر غيره'});else c.send({t:'nm',v:c.n});
       lobby();return}
-    if(m.t==='pause'){if(m.v?!paused:c.n===pausedBy)setPause(!!m.v,c.n);return}
+    if(m.t==='pause'){if(scoring)return;if(m.v?!paused:c.n===pausedBy)setPause(!!m.v,c.n);return}
     if(paused)return;
     if(m.t==='ans'&&phase==='write'){
       const v=String(m.v).trim().slice(0,40);if(!v)return;
@@ -745,7 +745,7 @@ function host(phones,saved){
       p.vote=m.v;p.fast=Math.ceil(3*left/total);p.left=left;sync(c.n);if(on().every(n=>P[n].vote!=null))reveal();else draw();
     }
   }
-  let pausedBy=null;
+  let pausedBy=null,scoring=null,boardH='';
   function setPause(v,by=null){
     pausedBy=v?by:null;
     if(phase==='lobby'||phase==='end')v=false;
@@ -754,6 +754,7 @@ function host(phones,saved){
   }
   function sync(n){
     const p=P[n];
+    if(scoring&&phones)return send(n,{t:'board',h:boardH});
     if(phase==='write'&&!p.ans)send(n,{t:'write',ty:cfg.kind==='type',run:1,q:Q(),left,total});
     else if(phase==='vote'&&p.vote==null)send(n,{t:'vote',run:1,left,total,q:Q(),o:opts.map((o,k)=>[k,o.text,o.by.includes(n)]).filter(x=>!x[2])});
     else send(n,{t:'msg',run:phase!=='end',v:phase==='reveal'||phase==='end'?'شوف الشاشة الكبيرة 👀':'تم ✔️ انتظر الباقين'});
@@ -830,6 +831,7 @@ function host(phones,saved){
   const podium=()=>'<div class="podium">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k)=>`<div class="place p${Math.min(k+1,4)}"><b>${['🥇 الأول','🥈 الثاني','🥉 الثالث'][k]||'المركز '+(k+1)}</b>${av(P[n].av,[120,90,70][k]||44)}<b>${esc(n)}${P[n].wins?' 🏆'+P[n].wins:''}</b><span>${P[n].score}</span></div>`).join('')+'</div>';
   function toLobby(){
     if(phase==='lobby')return false;
+    scoring=null;
     clearInterval(timer);setPause(false);if(phase==='reveal'||phase==='end')last='<h2>نتيجة آخر لعبة</h2>'+boxes();
     phase='lobby';lobby();return true;
   }
@@ -856,13 +858,14 @@ function host(phones,saved){
       if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind==='speed'?2:cfg.kind==='type'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
     names().forEach(n=>P[n].gain=P[n].score-before[n]);
     names().forEach(sync);draw();
-    clock(cfg.rt,()=>{scores();clock(5,()=>{if(++i<qs.length)write();else{phase='end';const top=Math.max(...names().map(n=>P[n].score));names().forEach(n=>{if(top&&P[n].score===top)P[n].wins=(P[n].wins||0)+1});clearInterval(timer);ring(0);draw()}})});
+    clock(cfg.rt,()=>{scores(()=>{if(++i<qs.length)write();else{phase='end';const top=Math.max(...names().map(n=>P[n].score));names().forEach(n=>{if(top&&P[n].score===top)P[n].wins=(P[n].wins||0)+1});clearInterval(timer);ring(0);draw()}})});
   }
-  function scores(){
+  function scores(next){
+    scoring=next;clearInterval(timer);ring(0);pauseButton(null);
     const top=Math.max(qs.length*({speed:2,type:20}[cfg.kind]||3),...names().map(n=>P[n].score)),pc=v=>Math.round(100*v/top);
     const h=names().sort((a,b)=>P[b].score-P[a].score).map(n=>{const g=P[n].gain||0,v=P[n].score;
       return`<div class="sr">${av(P[n].av,48)}<div class="sm"><div class="sn"><b>${esc(n)}</b>${g?`<em class="gain">+${g}</em>`:''}<span class="sc" data-from="${v-g}" data-to="${v}">${v}</span></div><div class="bar"><i style="width:${pc(v-g)}%" data-w="${pc(v)}"></i></div></div></div>`}).join('');
-    showBoard(h);if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));
+    boardH=h;showBoard(h,()=>{scoring=null;hideBoard();next()});if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));
   }
   function status(){
     const run=phase==='write'||phase==='vote';
