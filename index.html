@@ -32,6 +32,9 @@ section h2{margin:0 0 10px;font-size:22px;color:var(--hi)}
 .tile input:checked+span::after{content:"✔️ مختارة";display:block;font-size:16px}
 button:disabled{opacity:.5}
 .duo{display:flex;gap:10px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quad button{margin:0;min-height:24vh;font-size:24px;overflow-wrap:anywhere}
+.ans .card{min-height:18vh;display:flex;flex-direction:column;justify-content:center}
 #mine[hidden]{display:none}
 .podium{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .place{display:flex;flex-direction:column;align-items:center;border-radius:16px;padding:10px;color:#2b1055}
@@ -84,7 +87,39 @@ const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
 const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-const CATS={"أهل البيت":`أول أئمة أهل البيت؟|علي|الحسن|الحسين|السجاد
+const SUB=["رسول الله","أمير المؤمنين"];
+const CATS={"رسول الله":`أين ولد رسول الله؟|مكة|المدينة|الطائف|القدس
+ما اسم العام الذي ولد فيه النبي؟|عام الفيل|عام الحزن|عام الفتح|عام الهجرة
+ما اسم أم النبي؟|آمنة بنت وهب|فاطمة بنت أسد|حليمة السعدية|خديجة
+ما اسم والد النبي؟|عبد الله|أبو طالب|عبد المطلب|العباس
+من كفل النبي بعد وفاة جده؟|أبو طالب|حمزة|العباس|أبو لهب
+من مرضعة النبي المشهورة؟|حليمة السعدية|أم أيمن|آمنة|أم سلمة
+أول زوجات النبي؟|خديجة|أم سلمة|عائشة|سودة
+كم كان عمر النبي عند البعثة؟|40|25|33|50
+في أي غار نزل الوحي أول مرة؟|حراء|ثور|الكهف|أحد
+أول سورة نزلت آياتها؟|العلق|الفاتحة|البقرة|الإخلاص
+إلى أين هاجر النبي؟|المدينة|الحبشة|الطائف|الشام
+في أي غار اختبأ النبي أثناء الهجرة؟|ثور|حراء|أحد|النور
+من نام في فراش النبي ليلة الهجرة؟|الإمام علي|أبو بكر|حمزة|جعفر
+أول غزوة كبرى للمسلمين؟|بدر|أحد|الخندق|خيبر
+كم كان عمر النبي عند وفاته؟|63|53|70|60
+لقب النبي قبل البعثة؟|الصادق الأمين|الفاروق|المرتضى|المجتبى`,
+"أمير المؤمنين":`أين ولد أمير المؤمنين؟|الكعبة|المسجد النبوي|غار حراء|الطائف
+ما اسم أم أمير المؤمنين؟|فاطمة بنت أسد|آمنة بنت وهب|فاطمة بنت حزام|خديجة
+في أي يوم ولد أمير المؤمنين؟|13 رجب|15 شعبان|10 محرم|17 ربيع الأول
+الكنية التي كناه بها النبي؟|أبو تراب|أبو القاسم|أبو الفضل|أبو ذر
+ما اسم سيف أمير المؤمنين؟|ذو الفقار|البتار|الصمصام|المأثور
+أي حصن فتحه أمير المؤمنين؟|خيبر|الطائف|تيماء|فدك
+من بارزه أمير المؤمنين في الخندق؟|عمرو بن عبد ود|مرحب|أبو جهل|عتبة
+المعركة التي قاتل فيها الخوارج؟|النهروان|الجمل|صفين|أحد
+أين ضُرب أمير المؤمنين؟|مسجد الكوفة|المسجد النبوي|المسجد الحرام|مسجد قباء
+من قاتل أمير المؤمنين؟|ابن ملجم|الشمر|يزيد|وحشي
+في أي ليلة من رمضان استشهد؟|21|15|27|10
+أين مرقد أمير المؤمنين؟|النجف|كربلاء|الكوفة|المدينة
+الكتاب الذي يجمع خطبه ورسائله؟|نهج البلاغة|الصحيفة السجادية|مفاتيح الجنان|الكافي
+أين بايعه المسلمون يوم الولاية؟|غدير خم|عرفة|بدر|الحديبية
+من زوجة أمير المؤمنين سيدة نساء العالمين؟|فاطمة الزهراء|خديجة|زينب|أم البنين`,
+"أهل البيت":`أول أئمة أهل البيت؟|علي|الحسن|الحسين|السجاد
 الإمام الملقب بالمجتبى؟|الحسن|علي|الحسين|السجاد
 الإمام الذي استشهد في كربلاء؟|الحسين|علي|الحسن|السجاد
 الإمام الملقب بزين العابدين؟|السجاد|علي|الحسن|الحسين
@@ -443,7 +478,7 @@ function view(m,tx,home){
     document.getElementById('s').onclick=()=>tx({t:'ans',v:document.getElementById('a').value});
   }
   if(m.t==='vote'){
-    app.innerHTML=(q||'<p>السؤال على الشاشة الكبيرة</p>')+m.o.map(o=>`<button data-k="${o[0]}">${esc(o[1])}</button>`).join('');
+    app.innerHTML=(q||'<p>السؤال على الشاشة الكبيرة</p>')+'<div class="quad">'+m.o.map(o=>`<button data-k="${o[0]}">${esc(o[1])}</button>`).join('')+'</div>';
     app.querySelectorAll('button').forEach(b=>b.onclick=()=>tx({t:'vote',v:+b.dataset.k}));
   }
 }
@@ -451,7 +486,7 @@ function view(m,tx,home){
 /* ---------- الشاشة الرئيسية ---------- */
 function host(phones){
   let me,mine;
-  const Q=()=>phones?qs[i][0]:'';
+  const Q=()=>phones?`${i+1}/${qs.length} • ${qs[i][0]}`:'';
   const local={open:true,n:'',send:m=>{document.getElementById('mine').innerHTML=box(mine,P[mine].av);view(m,x=>receive(local,x),toLobby)}};
   const code=String(Math.floor(1000+Math.random()*9000));
   const P={};let phase='lobby',qs=[],i=0,opts=[],left=0,total=1,timer,paused=false;
@@ -511,7 +546,7 @@ function host(phones){
     app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${phones?`<input id="hn" maxlength="14" placeholder="اسمك" value="${esc(mine||cfg.name||'')}"><div id="me"></div>`:''}${last}<p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
     <p>${names().length?boxes():'بانتظار اللاعبين'}</p>
     <div class="row">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
-    <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة</summary><div class="row">${Object.keys(CATS).map(k=>`<label class="opt tile ${{الفضاء:'space',الحيوانات:'zoo','أهل البيت':'zoo'}[k]||'space'}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span><i>${{الفضاء:'🚀🪐',الحيوانات:'🦁🐘','أهل البيت':'🕌'}[k]||'🎮🕹️'}</i>${k}</span></label>`).join('')}</div></details>
+    <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة</summary><div class="row">${Object.keys(CATS).filter(k=>!SUB.includes(k)).map(k=>`<label class="opt tile ${{الفضاء:'space',الحيوانات:'zoo','أهل البيت':'zoo'}[k]||'space'}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span><i>${{الفضاء:'🚀🪐',الحيوانات:'🦁🐘','أهل البيت':'🕌'}[k]||'🎮🕹️'}</i>${k}</span></label>`).join('')}</div><p>أقسام أهل البيت</p><div class="row">${SUB.map(k=>`<label class="opt tile zoo"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span>🕌 ${k}</span></label>`).join('')}</div></details>
     <details data-k="rounds" ${cfg.open.rounds?'open':''}><summary>عدد الجولات</summary><div class="row">${chips('rounds',[5,10,15,20])}</div></details>
     <details data-k="need" ${cfg.open.need?'open':''}><summary>عدد اللاعبين المطلوب</summary><div class="row">${chips('need',[1,2,3,4,5,6,7,8])}</div></details>
     ${[['qt','وقت السؤال وكتابة الخدعة'],['at','وقت اختيار الإجابة'],['rt','وقت عرض النتيجة']].map(([k,t])=>`<details data-k="${k}" ${cfg.open[k]?'open':''}><summary>${t} (ثانية)</summary><div class="row">${chips(k,[5,10,15,20,30,45,60,90,120])}</div></details>`).join('')}
@@ -525,7 +560,7 @@ function host(phones){
     sh.onclick=()=>{if(navigator.share)navigator.share({title:'لعبة الخدعة',url:link}).catch(()=>{});else navigator.clipboard.writeText(link).then(()=>sh.textContent='انتسخ الرابط ✔️').catch(()=>sh.textContent='انسخ الرابط من فوق')};
     const go=document.getElementById('go');
     const upd=()=>{
-      const ahl=!!app.querySelector('.cat[value="أهل البيت"]:checked'),bl=app.querySelector('[name=kind][value=bluff]');
+      const ahl=['أهل البيت',...SUB].some(k=>app.querySelector(`.cat[value="${k}"]:checked`)),bl=app.querySelector('[name=kind][value=bluff]');
       bl.disabled=ahl;bl.parentNode.style.display=ahl?'none':'';if(ahl&&bl.checked)app.querySelector('[name=kind][value=speed]').checked=true;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]:checked').value;cfg.need=+app.querySelector('[name=need]:checked').value;cfg.kind=app.querySelector('[name=kind]:checked').value;
       ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]:checked`).value);
       go.disabled=need()<cfg.need||!cfg.cats.length;go.textContent=go.disabled?`ابدأ (دخل ${need()} من ${cfg.need}، واختر فئة)`:'ابدأ اللعبة'};
@@ -537,8 +572,13 @@ function host(phones){
       own=document.getElementById('own').value;names().forEach(n=>P[n].score=0);deal();i=0;write();
     };
   }
-  let own='';
-  function deal(){qs=mix((own.includes('|')?own:cfg.cats.map(k=>CATS[k]).join('\n')).split('\n').filter(l=>l.includes('|')).map(l=>l.split('|').map(s=>s.trim()))).slice(0,cfg.rounds);}
+  let own='';const used=new Set();
+  function deal(){
+    const all=(own.includes('|')?own:cfg.cats.map(k=>CATS[k]).join('\n')).split('\n').filter(l=>l.includes('|'));
+    let pool=all.filter(l=>!used.has(l));if(pool.length<cfg.rounds){used.clear();pool=all}
+    const pick=mix(pool).slice(0,cfg.rounds);pick.forEach(l=>used.add(l));
+    qs=pick.map(l=>l.split('|').map(x=>x.trim()));
+  }
   let last='';
   const podium=()=>'<div class="podium">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k)=>`<div class="place p${Math.min(k+1,4)}"><b>${['🥇 الأول','🥈 الثاني','🥉 الثالث'][k]||'المركز '+(k+1)}</b>${av(P[n].av,[120,90,70][k]||44)}<b>${esc(n)}${P[n].wins?' 🏆'+P[n].wins:''}</b><span>${P[n].score}</span></div>`).join('')+'</div>';
   function toLobby(){
@@ -575,7 +615,7 @@ function host(phones){
   }
   function draw(){status();
     if(phones&&(phase==='write'||phase==='vote'))return;
-    let h=phase==='end'?'':`<p>سؤال ${i+1} من ${qs.length}</p><h1>${esc(qs[i][0])}</h1>`;
+    let h=phase==='end'?'':`<p><b>الجولة ${i+1}/${qs.length}</b></p><h1>${esc(qs[i][0])}</h1>`;
     if(phase==='write')h+=`<p>${cfg.kind==='type'?'اكتبوا الجواب الصحيح، الأسرع ياخذ أكثر':'اكتبوا جواب يخدع الباقين'}</p><p>جاوب ${names().filter(n=>P[n].ans).length} من ${on().length}</p>`;
     if(phase==='vote')h+='<div class="ans">'+opts.map(o=>`<div class="card">${esc(o.text)}</div>`).join('')+'</div>'+`<p>اختاروا الصح من جوالاتكم، الأسرع ياخذ أكثر</p>`;
     if(phase==='end')h='<h1>🏆 النتيجة النهائية</h1>'+podium();
@@ -592,7 +632,7 @@ function host(phones){
     if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">▶️ تكملة</button><button id="fresh">🔄 من جديد</button>');
     pauseButton(phase==='end'?null:()=>setPause(true,phones?mine:null));
     const nx=document.getElementById('nx');
-    if(nx){nx.onclick=toLobby;document.getElementById('fresh').onclick=()=>{names().forEach(n=>P[n].wins=0);last='';phase='lobby';toLobby()}}
+    if(nx){nx.onclick=()=>{names().forEach(n=>P[n].score=0);deal();i=0;write()};document.getElementById('fresh').onclick=()=>{names().forEach(n=>P[n].wins=0);last='';phase='lobby';toLobby()}}
   }
 }
 
