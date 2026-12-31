@@ -785,6 +785,17 @@ function host(phones,saved){
     P[n]=P[o];delete P[o];P[n].c.n=n;if(o===mine){mine=n;local.n=n}return true;
   }
   function receive(c,m){
+    if(m.t==='leave'){
+      const wasBoss=c===bossC;
+      if(wasBoss&&phase==='end')toLobby();
+      if(phase==='lobby'&&c.n&&c.n!==mine)delete P[c.n];
+      if(wasBoss){bossC=null;if(phase!=='lobby'){cfg.ctl='tv';cfg.tv='host';return}
+        cfg.boss=null;cfg.ctl=null;cfg.play=true;cfg.tv='view';cfg.step=1;
+        const x=names().find(k=>P[k].c.open);if(x){cfg.boss=P[x].pid;bossC=P[x].c}
+        lobby();boss({t:'setup'});return}
+      if(phase==='lobby')lobby();
+      return;
+    }
     if(m.t==='join'){
       const n=String(m.name).slice(0,14);
       if(!phones&&m.pid&&!cfg.boss&&!cfg.ctl)cfg.boss=m.pid;
@@ -874,7 +885,7 @@ function host(phones,saved){
       return;
     }
     if(editing)return;
-    hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2&&cfg.ctl!=='phone';fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
+    hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
@@ -1029,7 +1040,9 @@ function player(code){
       const c=peer.connect('khid3a-'+room,{reliable:true});
       c.on('open',()=>{clearTimeout(wait);c.send({t:'join',name,av:me,pid})});
       c.on('close',()=>{app.innerHTML='<p>نرجع نتصل...</p>';setTimeout(()=>location.reload(),4000)});
+      leaveRoom=()=>c.send({t:'leave'});
       c.on('data',m=>{
+        if(['setup','ctl','wait','msg','res','bx','write','vote'].includes(m.t))back.hidden=!(['setup','ctl','wait'].includes(m.t)||(m.t==='bx'&&m.end)||(['msg','res'].includes(m.t)&&!m.run));
         if(m.t==='nm'){name=m.v;store('join',{room,name,pid});if(m.err)warn(m.err);return}
         if(['setup','ctl','bx'].includes(m.t)){if(m.t!=='bx')document.getElementById('mine').innerHTML=''}else document.getElementById('mine').innerHTML=m.t==='wait'?'':box(name,myAv||me);view(m,x=>c.send(x));
       });
@@ -1039,8 +1052,9 @@ function player(code){
 }
 
 const back=document.getElementById('back');
+let leaveRoom=null;
 let inHost=false,hostBack=null;
-back.onclick=()=>{if(inHost&&hostBack&&hostBack())return;const leave=()=>{store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
+back.onclick=()=>{if(inHost&&hostBack&&hostBack())return;const leave=()=>{if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leave,400)}store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
   if(atMenu)return leave();
   ask(inHost?'ترجع للبداية؟':'تطلع من الغرفة؟',leave)};
 let atMenu=false;
