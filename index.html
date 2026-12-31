@@ -161,7 +161,7 @@ body:has(#mk) .grid img{width:100%;height:100%;object-fit:contain;display:block}
 .seat.dim{opacity:.4}
 #app .dd{width:auto;min-width:84px;margin:0;padding:8px 18px;font-weight:800}
 #dd{position:fixed;inset:0;z-index:15;background:#0006}
-#dd>div{position:absolute;width:110px;max-height:60vh;overflow-y:auto;background:var(--card);border:3px solid #c99a3b;border-radius:12px;box-shadow:0 8px 24px #000a}
+#dd>div{position:absolute;min-width:110px;width:max-content;max-height:60vh;overflow-y:auto;background:var(--card);border:3px solid #c99a3b;border-radius:12px;box-shadow:0 8px 24px #000a}
 #dd button{display:block;margin:0;border-radius:0;border:0;box-shadow:none;background:none;font-size:24px;padding:12px}
 #dd button.sel{background:#eec45a}
 #bar button#pz{display:flex;gap:6px;justify-content:center;align-items:center;width:52px;height:44px;border:2px solid #eec45a}
@@ -183,8 +183,6 @@ body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
 .mb img{filter:drop-shadow(0 4px 0 #7a5418) drop-shadow(0 6px 8px #0007)}
 .plist,.set,details{margin-bottom:14px}
 .ribbon{margin-top:-18px}
-#app .kinds{flex-direction:column;gap:12px}
-#app .kinds .opt{flex:none}
 #app .qbox{max-width:640px;margin:8px auto 14px;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:3px solid #ffe29a;outline:2px solid #ffe29a66;outline-offset:4px;background:linear-gradient(#7a2b2b,#4a1414);color:#fff4d0;font-size:clamp(24px,6.5vw,40px);line-height:1.5;box-shadow:var(--sh)}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
@@ -607,15 +605,15 @@ function ask(t,yes){
   d.querySelector('#no').onclick=()=>d.remove();d.querySelector('#yes').onclick=()=>{d.remove();yes()};
 }
 function numberList(sel){
-  const b=document.createElement('button');b.type='button';b.className='dd';b.textContent=sel.value;sel.hidden=true;sel.after(b);
+  const b=document.createElement('button');b.type='button';b.className='dd';b.textContent=sel.selectedOptions[0].text;sel.hidden=true;sel.after(b);
   b.onclick=()=>{
     const o=document.createElement('div');o.id='dd';
-    o.innerHTML='<div>'+[...sel.options].map(x=>`<button${x.value===sel.value?' class="sel"':''}>${x.value}</button>`).join('')+'</div>';
+    o.innerHTML='<div>'+[...sel.options].filter(x=>!x.disabled).map(x=>`<button data-v="${x.value}"${x.value===sel.value?' class="sel"':''}>${x.text}</button>`).join('')+'</div>';
     document.body.appendChild(o);
     const m=o.firstChild,rc=b.getBoundingClientRect(),h=Math.min(m.scrollHeight,innerHeight*.6);
-    m.style.left=rc.left+'px';m.style.top=Math.max(8,Math.min(rc.top,innerHeight-h-8))+'px';
+    m.style.left=Math.min(rc.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.max(8,Math.min(rc.top,innerHeight-h-8))+'px';
     m.querySelector('.sel')?.scrollIntoView({block:'center'});
-    o.onclick=e=>{if(e.target.matches('button')){sel.value=b.textContent=e.target.textContent;sel.onchange&&sel.onchange()}o.remove()};
+    o.onclick=e=>{if(e.target.matches('button')){sel.value=e.target.dataset.v;b.textContent=e.target.textContent;sel.onchange&&sel.onchange()}o.remove()};
   };
 }
 function editor(name,a,done){
@@ -748,7 +746,7 @@ function host(phones,saved){
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
-    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><p><b>نوع اللعبة</b></p><div class="row kinds">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
+    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
     <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
     
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
@@ -770,8 +768,8 @@ function host(phones,saved){
       if(!a)AHL.forEach(k=>app.querySelector(`.cat[value="${k}"]`).checked=false);
       const sel=[...app.querySelectorAll('.cat:checked')].map(x=>x.value),d=document.getElementById('desc');
       d.hidden=!sel.length;d.innerHTML='<b>وش بيجيك:</b>'+sel.filter(k=>k!==REL||sel.length===1||!sel.some(x=>SUB.includes(x))).map(k=>`<div style="font-size:18px">• <b>${k}</b>: ${DESC[k]}</div>`).join('');
-      const ahl=!!app.querySelector(`.cat[value="${REL}"]:checked`),bl=app.querySelector('[name=kind][value=bluff]');
-      bl.disabled=ahl;bl.parentNode.style.display=ahl?'none':'';if(ahl&&bl.checked)app.querySelector('[name=kind][value=speed]').checked=true;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]').value;cfg.need=+app.querySelector('[name=need]').value;cfg.kind=app.querySelector('[name=kind]:checked').value;
+      const ahl=!!app.querySelector(`.cat[value="${REL}"]:checked`),ks=app.querySelector('[name=kind]'),bl=ks.querySelector('[value=bluff]');
+      bl.disabled=ahl;if(ahl&&ks.value==='bluff')ks.value='speed';if(ks.nextSibling)ks.nextSibling.textContent=ks.selectedOptions[0].text;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]').value;cfg.need=+app.querySelector('[name=need]').value;cfg.kind=ks.value;
       ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]`).value);
       go.disabled=!cfg.cats.length||(cfg.step===2&&need()<cfg.need);go.textContent=cfg.step!==2?'التالي':need()<cfg.need?`ننتظر اللاعبين (${need()} من ${cfg.need})`:'ابدأ اللعبة';
       const n=cfg.cats.length?use().length:0;document.getElementById('picked').textContent=`(مختار ${n} من ${Object.keys(CATS).length})`;
