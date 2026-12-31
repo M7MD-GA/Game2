@@ -33,7 +33,13 @@ section h2{margin:0 0 10px;font-size:22px;color:var(--hi)}
 button:disabled{opacity:.5}
 #app .qv{padding-top:14vh}
 #app .qv h2{font-size:28px;line-height:1.5;margin:0 0 6px}
-#app .qv .quad{margin-top:32px}
+#app .qv .quad{margin-top:48px}
+#app .qv h1{font-size:28px;line-height:1.5;margin:0 0 6px}
+#app .qv>p:first-child{margin:0 0 28px}
+#app .qv .ans{margin-top:48px;gap:26px 10px}
+#app .qv .card{margin:0;min-height:64px;padding:8px;font-size:20px;font-weight:700;border-radius:12px}
+#app .qv .card small{font-weight:400;font-size:14px}
+#app .qv>.row{margin-top:12vh}
 .quad,#app .ans{max-width:640px;margin:10px auto}
 #others .pl,#mine .pl,.game .pl{width:68px;padding:4px;border-radius:12px;font-size:14px}
 #others .pl svg,#mine .pl svg,.game .pl svg{width:36px;height:36px}
@@ -637,6 +643,7 @@ function host(phones){
     }
     if(phase==='write'||phase==='vote')h+=boxes();
     if(phase==='end')ring(0);pauseButton(null);
+    if(phase==='reveal')h=`<div class="qv">${h}</div>`;
     app.innerHTML=h;
     setTimeout(()=>fit(true));
     if(phones||phase==='end'){names().forEach(n=>n!==mine&&send(n,{t:'res',run:phase!=='end',h}));document.getElementById('mine').hidden=true}
