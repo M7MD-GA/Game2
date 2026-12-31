@@ -31,6 +31,19 @@ section h2{margin:0 0 10px;font-size:22px;color:var(--hi)}
 .zoo span{background:linear-gradient(160deg,#2f9e62,#12482c)}
 .tile input:checked+span::after{content:"✔️ مختارة";display:block;font-size:16px}
 button:disabled{opacity:.5}
+.maker{background:#ffffff14;border-radius:20px;padding:12px;margin:8px 0}
+.stage{background:radial-gradient(circle,#4dabf7,#1c4ed8);border:6px solid #2ec4a0;border-radius:18px;padding:12px;width:max-content;margin:auto}
+.maker .dice{width:auto;padding:8px 16px;font-size:16px}
+.tabs{display:flex;gap:4px}
+.tabs button{margin:0;padding:8px 2px;font-size:15px;background:#ffffff30;color:#fff;border-radius:12px 12px 0 0}
+.tabs button.sel{background:#1c7ed6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;background:#1c7ed6;border-radius:0 0 14px 14px;padding:10px;max-height:220px;overflow-y:auto}
+.grid button{margin:0;padding:4px;background:#e7eefc}
+.grid button.sel{background:#fff;box-shadow:0 0 0 4px var(--hi)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eef2ff;color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:8px;text-align:right}
+.set small{display:block;font-size:13px;opacity:.7}
+.set select{font:inherit;font-size:20px;font-weight:700;border-radius:10px;padding:6px 14px}
+.foot{position:sticky;bottom:0;background:#1c7ed6;border-radius:18px 18px 0 0;padding:10px}
 .opt.pic{flex:0 0 calc(50% - 5px);max-width:220px}
 .opt.pic span{padding:0;overflow:hidden;background:none}
 .opt.pic img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
@@ -512,10 +525,18 @@ function overlay(v,resume,home){document.getElementById('ov').hidden=!v;
 
 function picker(el){
   let me;try{me=JSON.parse(localStorage.getItem('av'))}catch(e){}
-  me=clean(me);
-  const show=()=>{el.innerHTML=av(me,160)+['اللون','القبعة','العيون','الشكل','الفم'].map((t,k)=>`<div style="display:flex;gap:8px;align-items:center"><button data-k="${k}" data-d="-1" style="width:72px">▶</button><b style="flex:1;font-size:20px">${t}</b><button data-k="${k}" data-d="1" style="width:72px">◀</button></div>`).join('');
-    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;me[k]=(me[k]+ +b.dataset.d+LEN[k])%LEN[k];try{localStorage.setItem('av',JSON.stringify(me))}catch(e){}show()})};
-  show();  return me;
+  me=clean(me);let tab=0,top=0;
+  const T=[['اللون',0],['الشكل',3],['العيون',2],['الفم',4],['القبعة',1]];
+  const show=()=>{
+    const k=T[tab][1];
+    el.innerHTML=`<div class="maker"><div class="stage">${av(me,140)}</div><button class="dice">🎲 عشوائي</button><div class="tabs">${T.map((t,i)=>`<button data-t="${i}" class="${i===tab?'sel':''}">${t[0]}</button>`).join('')}</div><div class="grid">${[...Array(LEN[k])].map((_,i)=>{const a=me.slice();a[k]=i;return `<button data-i="${i}" class="${me[k]===i?'sel':''}">${av(a,48)}</button>`}).join('')}</div></div>`;
+    el.querySelector('.grid').scrollTop=top;
+    const save=()=>{top=el.querySelector('.grid').scrollTop;try{localStorage.setItem('av',JSON.stringify(me))}catch(e){}show()};
+    el.querySelector('.dice').onclick=()=>{LEN.forEach((l,i)=>me[i]=Math.floor(Math.random()*l));save()};
+    el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;top=0;el.querySelector('.grid').scrollTop=0;show()});
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{me[k]=+b.dataset.i;save()});
+  };
+  show();return me;
 }
 function view(m,tx,home){
   const O=document.getElementById('others'),C=document.getElementById('cnt');
@@ -604,11 +625,9 @@ function host(phones){
     app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${phones?`<input id="hn" maxlength="14" placeholder="اسمك" value="${esc(mine||cfg.name||'')}"><div id="me"></div>`:''}${last}<p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
     <p>${names().length?boxes():'بانتظار اللاعبين'}</p>
     <div class="row">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
-    <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة</summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
-    <details data-k="rounds" ${cfg.open.rounds?'open':''}><summary>عدد الجولات</summary><div class="row">${chips('rounds',[5,10,15,20])}</div></details>
-    <details data-k="need" ${cfg.open.need?'open':''}><summary>عدد اللاعبين المطلوب</summary><div class="row">${chips('need',[1,2,3,4,5,6,7,8])}</div></details>
-    ${[['qt','وقت السؤال وكتابة الخدعة'],['at','وقت اختيار الإجابة'],['rt','وقت عرض النتيجة']].map(([k,t])=>`<details data-k="${k}" ${cfg.open[k]?'open':''}><summary>${t} (ثانية)</summary><div class="row">${chips(k,[5,10,15,20,30,45,60,90,120])}</div></details>`).join('')}
-    <textarea id="own" rows="2" placeholder="أسئلتك (اختياري): السؤال|الجواب ، كل سؤال بسطر"></textarea><button id="go">ابدأ اللعبة</button>`;
+    <details data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
+    <details data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['need','عدد اللاعبين','أقل عدد عشان تبدأ',[1,2,3,4,5,6,7,8]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
+    <textarea id="own" rows="2" placeholder="أسئلتك (اختياري): السؤال|الجواب ، كل سؤال بسطر"></textarea><div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
     document.getElementById('own').value=old;
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
     names().forEach(n=>n!==mine&&send(n,{t:'wait',h:last+boxes(),code,link}));
@@ -625,11 +644,13 @@ function host(phones){
       const sel=[...app.querySelectorAll('.cat:checked')].map(x=>x.value),d=document.getElementById('desc');
       d.hidden=!sel.length;d.innerHTML='<b>وش بيجيك:</b>'+sel.filter(k=>k!==REL||sel.length===1||!sel.some(x=>SUB.includes(x))).map(k=>`<div style="font-size:18px">• <b>${k}</b>: ${DESC[k]}</div>`).join('');
       const ahl=!!app.querySelector(`.cat[value="${REL}"]:checked`),bl=app.querySelector('[name=kind][value=bluff]');
-      bl.disabled=ahl;bl.parentNode.style.display=ahl?'none':'';if(ahl&&bl.checked)app.querySelector('[name=kind][value=speed]').checked=true;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]:checked').value;cfg.need=+app.querySelector('[name=need]:checked').value;cfg.kind=app.querySelector('[name=kind]:checked').value;
-      ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]:checked`).value);
-      go.disabled=need()<cfg.need||!cfg.cats.length;go.textContent=go.disabled?`ابدأ (دخل ${need()} من ${cfg.need}، واختر فئة)`:'ابدأ اللعبة'};
+      bl.disabled=ahl;bl.parentNode.style.display=ahl?'none':'';if(ahl&&bl.checked)app.querySelector('[name=kind][value=speed]').checked=true;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]').value;cfg.need=+app.querySelector('[name=need]').value;cfg.kind=app.querySelector('[name=kind]:checked').value;
+      ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]`).value);
+      go.disabled=need()<cfg.need||!cfg.cats.length;go.textContent=go.disabled?`ابدأ (دخل ${need()} من ${cfg.need}، واختر فئة)`:'ابدأ اللعبة';
+      const n=cfg.cats.length?use().length:0;document.getElementById('picked').textContent=`(مختار ${n} من ${Object.keys(CATS).length})`;
+      document.getElementById('sum').textContent=`${n} فئات • ${need()} لاعبين`};
     app.querySelectorAll('details').forEach(d=>d.ontoggle=()=>cfg.open[d.dataset.k]=d.open);
-    app.querySelectorAll('.opt input').forEach(x=>x.onchange=upd);upd();
+    app.querySelectorAll('.opt input,.set select').forEach(x=>x.onchange=upd);upd();
     go.onclick=()=>{
       if(need()<cfg.need||!cfg.cats.length)return;
       if(phones){if(!mine){mine=document.getElementById('hn').value.trim()||'القائد';while(P[mine])mine+='٢';P[mine]={score:0,c:local};local.n=mine}P[mine].av=me.slice()}
