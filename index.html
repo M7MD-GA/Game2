@@ -666,7 +666,7 @@ function hideBoard(){document.getElementById('sb')?.remove()}
 function showBoard(html,ok){
   hideBoard();
   const d=document.createElement('div');d.id='sb';d.setAttribute('role','dialog');
-  d.innerHTML=`<div><h2>النقاط</h2>${html}${ok?'<button>التالي</button>':'<p>ننتظر صاحب الغرفة يضغط «التالي»</p>'}</div>`;
+  d.innerHTML=`<div><h2>النقاط</h2>${html}${ok?'<button>التالي</button>':ok===false?'':'<p>ننتظر صاحب الغرفة يضغط «التالي»</p>'}</div>`;
   const b=d.querySelector('button');if(b)b.onclick=()=>{b.disabled=true;ok()};document.body.appendChild(d);
   countUp();
   requestAnimationFrame(()=>requestAnimationFrame(()=>d.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')));
@@ -885,7 +885,9 @@ function host(phones,saved){
     const top=Math.max(qs.length*({speed:2,type:20}[cfg.kind]||3),...names().map(n=>P[n].score)),pc=v=>Math.round(100*v/top);
     const h=names().sort((a,b)=>P[b].score-P[a].score).map(n=>{const g=P[n].gain||0,v=P[n].score;
       return`<div class="sr">${av(P[n].av,48)}<div class="sm"><div class="sn"><b>${esc(n)}</b>${g?`<em class="gain">+${g}</em>`:''}<span class="sc" data-from="${v-g}" data-to="${v}">${v}</span></div><div class="bar"><i style="width:${pc(v-g)}%" data-w="${pc(v)}"></i></div></div></div>`}).join('');
-    boardH=h;showBoard(h,()=>{scoring=null;hideBoard();next()});if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));
+    boardH=h;const go=()=>{clearInterval(timer);scoring=null;hideBoard();next()};
+    if(phones)showBoard(h,go);else{showBoard(h,false);clock(5,go)}
+    if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));
   }
   function status(){
     const run=phase==='write'||phase==='vote';
