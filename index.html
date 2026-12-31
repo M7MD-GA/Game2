@@ -785,7 +785,7 @@ function host(phones,saved){
   const Q=()=>phones?qs[i][0]:'';
   const taken=n=>Object.keys(P).filter(k=>k!==n).map(k=>P[k].av[0]);
   const local={open:true,n:'',send:m=>{document.getElementById('mine').innerHTML=box(mine,P[mine].av);view(m,x=>receive(local,x),toLobby)}};
-  const code=saved?saved.code:String(Math.floor(1000+Math.random()*9000));
+  const code=saved?saved.code:String(Math.floor(100000+Math.random()*900000));
   const P={};let phase='lobby',qs=[],i=0,opts=[],left=0,total=1,timer,paused=false;
   const link=location.href.split('#')[0]+'#'+code;
   const names=()=>Object.keys(P);
@@ -1105,9 +1105,9 @@ function menu(){
   document.getElementById('p').onclick=()=>{atMenu=false;back.hidden=false;player('')};
 }
 function enterCode(){
-  app.className='';app.innerHTML='<div class="pair enter"><h2>اكتب الرقم اللي على الشاشة</h2><input id="rc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="----"><button id="rn">دخول</button></div>';
+  app.className='';app.innerHTML='<div class="pair enter"><h2>اكتب الرقم اللي على الشاشة</h2><input id="rc" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="------"><button id="rn">دخول</button></div>';
   const i=document.getElementById('rc');
-  document.getElementById('rn').onclick=()=>{const v=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(v.length!==4)return warn('الرقم أربع خانات');player(v)};
+  document.getElementById('rn').onclick=()=>{const v=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(v.length!==6)return warn('الرقم ست خانات');player(v)};
 }
 function start(){
   let last=null;try{last=JSON.parse(localStorage.getItem('last'))}catch(e){}
