@@ -229,6 +229,12 @@ main:has(.ans),main:has(.quad){max-width:1200px}
 .p2{background:linear-gradient(#fdf4d9,#e3cf9a);border-color:#c99a3b}
 .p3{background:linear-gradient(#d99a5b,#9a5a28);border-color:#eec45a;color:#fff4d0}
 .p4{background:linear-gradient(#563418,#3a2210);border-color:#c99a3b;color:#ffe29a}
+.pair{text-align:center}
+.pair .code{font-size:clamp(64px,16vmin,150px);font-weight:900;letter-spacing:.15em;direction:ltr;color:#ffe29a;text-shadow:0 5px 0 #7a5418}
+.pair #qr{display:flex;justify-content:center;background:#fff;padding:10px;border-radius:14px;width:max-content;margin:10px auto}
+.pick{display:flex;gap:8px}.pick button{flex:1;opacity:.55}.pick button.on{opacity:1;background:#2fa56f;color:#fff}
+#app.remote .s1,#app.remote #prev,#app.remote .foot{display:none!important}
+.remnote{text-align:center;font-weight:700}
 </style>
 </head>
 <body>
@@ -699,6 +705,35 @@ function view(m,tx,home){
   if(m.t==='pause'){ring(m.left,m.total);if(m.v)clearInterval(ringT);overlay(m.v,m.can?()=>tx({t:'pause',v:false}):null,home);return}
   document.getElementById('mine').hidden=m.t==='res'||m.t==='wait';
   ring(m.left||0,m.total);pauseButton(m.run?()=>tx({t:'pause',v:true}):null);
+  if(m.t==='setup'){
+    let ctl='phone',play=true;
+    const draw=()=>{app.innerHTML=`<div class="pair"><h2>فتحت الشاشة ✔️</h2><p><b>من وين تتحكم؟</b></p><div class="pick">${[['phone','📱 من جوالي'],['tv','🖥️ من الشاشة الكبيرة']].map(o=>`<button data-c="${o[0]}" class="${ctl===o[0]?'on':''}">${o[1]}</button>`).join('')}</div><p><b>تلعب معهم؟</b></p><div class="pick">${[[1,'🎮 ألعب'],[0,'🎙️ مقدّم بس']].map(o=>`<button data-p="${o[0]}" class="${+play===o[0]?'on':''}">${o[1]}</button>`).join('')}</div><button id="openTv">افتح الشاشة</button></div>`;
+      app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ctl=b.dataset.c;draw()});
+      app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{play=!!+b.dataset.p;draw()});
+      document.getElementById('openTv').onclick=()=>tx({t:'boss',ctl,play})};
+    draw();return}
+  if(m.t==='ctl'){
+    if(editing)return;
+    const open={};app.querySelectorAll('.ctl details').forEach(d=>open[d.dataset.k]=d.open);const y=scrollY;
+    document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';
+    app.innerHTML=`<div class="ctl"><p><b>🎙️ أنت المقدّم</b></p>${panel(m.ps,m.cfg.need,m.n)}${m.html}<div class="foot"><button id="go2" ${m.ready?'':'disabled'}>${m.ready?'ابدأ اللعبة':'ننتظر اللاعبين'}</button></div></div>`;
+    const box=app.querySelector('.ctl');
+    box.querySelectorAll('.tile img').forEach(x=>x.src=IMG[x.alt]);box.querySelectorAll('.dd').forEach(x=>x.remove());
+    box.querySelectorAll('details').forEach(d=>d.open=!!open[d.dataset.k]||(open[d.dataset.k]===undefined&&d.dataset.k==='cat'));
+    box.querySelectorAll('.set select').forEach(x=>x.value=String(m.cfg[x.name]));
+    box.querySelectorAll('.cat').forEach(x=>x.checked=m.cfg.cats.includes(x.value));
+    const sendSet=()=>{const v={cats:[...box.querySelectorAll('.cat:checked')].map(x=>x.value)};box.querySelectorAll('.set select').forEach(x=>v[x.name]=x.value);tx({t:'set',v})};
+    box.querySelectorAll('.opt input,.set select').forEach(x=>x.onchange=sendSet);box.querySelectorAll('.set select').forEach(numberList);
+    box.querySelectorAll('.add').forEach(x=>x.onclick=()=>invite(m.link));
+    const ed=document.getElementById('ed');if(ed&&m.n)ed.onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v})})};
+    document.getElementById('go2').onclick=()=>tx({t:'go'});
+    scrollTo(0,y);return}
+  if(m.t==='bx'){
+    editing=false;
+    if(!m.playing){hideBoard();document.getElementById('cnt').textContent='';app.innerHTML=`<h1>${m.end?'🏆 خلصت اللعبة':'🎙️ أنت المقدّم'}</h1>${m.end?'':'<p>تابع على الشاشة الكبيرة</p>'}`;pauseButton(m.end?null:()=>tx({t:'pause',v:true}))}
+    if(m.end){app.insertAdjacentHTML('beforeend','<button id="ag">▶️ تكملة</button><button id="ag2">🔄 من جديد</button>');
+      document.getElementById('ag').onclick=()=>tx({t:'again',v:0});document.getElementById('ag2').onclick=()=>tx({t:'again',v:1})}
+    return}
   if(m.t==='msg')app.innerHTML=`<h1>${esc(m.v)}</h1>`;
   if(m.t!=='wait')editing=false;
   if(m.t==='wait'&&!editing)app.innerHTML=`<h1>دخلت ✔️</h1><p>أنت بنفس الغرفة، انتظر البداية</p><div id="qr"></div><div class="big">${esc(m.code)}</div>`+m.h;
@@ -734,6 +769,10 @@ function host(phones,saved){
   const on=()=>names().filter(n=>P[n].c.open);
   const send=(n,m)=>P[n].c.open&&P[n].c.send(m);
   const peer=new Peer('khid3a-'+code);
+  let bossC=null;
+  if(!phones&&!saved){cfg.ctl=null;cfg.boss=null;cfg.play=true;cfg.step=1;cfg.tv='view'}
+  const boss=m=>bossC&&bossC.open&&bossC.send(m);
+  const takeTv=()=>{cfg.ctl='tv';cfg.tv='host';cfg.step=1;boss({t:'msg',v:'التحكم صار من الشاشة الكبيرة'});lobby()};
   peer.on('error',e=>app.innerHTML='<p>صار خطأ في الاتصال، حدّث الصفحة ('+esc(e.type)+')</p>');
   if(saved){Object.assign(cfg,saved.cfg);mine=saved.mine;for(const n in saved.players)P[n]={...saved.players[n],c:n===mine?local:{open:false,send(){}}};local.n=mine}
   const keep=()=>store('host',{phones,code,cfg,mine,players:Object.fromEntries(names().map(n=>{const{c,...x}=P[n];return[n,x]}))});
@@ -748,11 +787,32 @@ function host(phones,saved){
   function receive(c,m){
     if(m.t==='join'){
       const n=String(m.name).slice(0,14);
+      if(!phones&&m.pid&&!cfg.boss&&!cfg.ctl)cfg.boss=m.pid;
+      const isBoss=!phones&&!!m.pid&&m.pid===cfg.boss;
+      if(isBoss){bossC=c;if(cfg.play===false){if(phase==='lobby')lobby();else draw();return}}
       if(!P[n]&&names().length>=cfg.need){const gone=phase==='lobby'&&names().find(k=>k!==mine&&!P[k].c.open);if(!gone)return c.send({t:'msg',v:'الغرفة مكتملة'});delete P[gone]}
       if(P[n]&&P[n].c.open&&P[n].c!==c&&P[n].pid!==m.pid)return c.send({t:'msg',v:'الاسم مستخدم، حدّث الصفحة واختر غيره'});
       P[n]=P[n]||{score:0};P[n].c=c;c.n=n;P[n].av=clean(m.av);P[n].pid=m.pid;
-      if(phase==='lobby')lobby();else sync(n);
+      if(!phones&&!cfg.ctl){c.send(isBoss?{t:'setup'}:{t:'msg',v:'دخلت ✔️ انتظر'});return}
+      if(phase==='lobby')lobby();else{sync(n);if(isBoss)draw()}
       return;
+    }
+    if(!phones&&c===bossC){
+      if(m.t==='boss'){
+        if(phase!=='lobby'||cfg.ctl)return;
+        cfg.ctl=m.ctl==='phone'?'phone':'tv';cfg.play=!!m.play;cfg.tv=cfg.ctl==='tv'?'host':'view';cfg.step=cfg.ctl==='phone'?2:1;
+        if(!cfg.play){delete P[c.n];c.n=undefined;boss({t:'msg',v:'أنت المقدّم، التحكم من الشاشة الكبيرة'})}
+        lobby();return}
+      if(m.t==='pause'&&cfg.ctl==='phone'){if(!scoring)setPause(!!m.v,c.n||'#boss');return}
+      if(cfg.ctl==='phone'){
+        if(m.t==='set'&&phase==='lobby'){
+          const x=m.v||{};['need','rounds','qt','at','rt'].forEach(k=>{if(+x[k]>0)cfg[k]=+x[k]});
+          if(['speed','type','bluff'].includes(x.kind))cfg.kind=x.kind;
+          if(Array.isArray(x.cats))cfg.cats=x.cats.filter(k=>k===REL||CATS[k]);
+          lobby();return}
+        if(m.t==='go'&&phase==='lobby'){document.getElementById('go')?.click();return}
+        if(m.t==='again'&&phase==='end'){document.getElementById(m.v?'fresh':'nx')?.click();return}
+      }
     }
     const p=P[c.n];if(!p)return;
     if(m.t==='av'){
@@ -782,7 +842,8 @@ function host(phones,saved){
     pausedBy=v?by:null;
     if(phase==='lobby'||phase==='end')v=false;
     paused=v;ring(left,total);if(v)clearInterval(ringT);if(!phones)overlay(v,by===null?()=>setPause(false):null,toLobby);
-    names().forEach(n=>send(n,{t:'pause',v,left,total,can:n===pausedBy}));
+    names().forEach(n=>send(n,{t:'pause',v,left,total,can:n===pausedBy||(cfg.ctl==='phone'&&P[n].c===bossC)}));
+    if(!phones&&cfg.ctl==='phone'&&cfg.play===false)boss({t:'pause',v,left,total,can:true});
   }
   function sync(n){
     const p=P[n];
@@ -795,6 +856,14 @@ function host(phones,saved){
     const tiles=l=>l.map(k=>`<label class="opt tile zoo${IMG[k]?' pic':''}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span>${IMG[k]?`<img src="${IMG[k]}" alt="${k}">`:k}</span></label>`).join('');
     const chips=(n,list)=>list.map(v=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${cfg[n]===v?'checked':''}><span>${v}</span></label>`).join('');
     if(phase!=='lobby')return;
+    if(!phones&&!cfg.ctl){
+      hideBoard();keep();ring(0);pauseButton(null);fit(false);back.hidden=false;app.className='';
+      document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';document.getElementById('mine').innerHTML='';
+      app.innerHTML=`<div class="pair"><h2>اكتب هذا الرقم في جوالك</h2><div class="code">${code}</div><div id="qr"></div><p>أو امسح الباركود بكاميرا الجوال</p><button id="nophone">بدون جوال، أتحكم من هنا</button></div>`;
+      new QRCode(document.getElementById('qr'),{text:link,width:200,height:200});
+      document.getElementById('nophone').onclick=takeTv;
+      return;
+    }
     if(phones&&!mine){
       back.hidden=false;document.getElementById('mine').innerHTML='';
       app.className='';app.innerHTML='<div id="mk"></div><button id="nxt">التالي</button>';
@@ -805,17 +874,17 @@ function host(phones,saved){
       return;
     }
     if(editing)return;
-    hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
+    hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2&&cfg.ctl!=='phone';fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
-    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين</b><small>الحد الأقصى لعدد اللاعبين في الغرفة</small></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div>${phones?'':`<div class="set"><div><b>الشاشة الكبيرة</b><small>مع مقدّم: يطلع زر الإيقاف على الشاشة</small></div><select name="tv">${[['view','عرض فقط'],['host','مع مقدّم']].map(([v,t])=>`<option value="${v}" ${cfg.tv===v?'selected':''}>${t}</option>`).join('')}</select></div>`}<div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
+    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين</b><small>الحد الأقصى لعدد اللاعبين في الغرفة</small></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
     
     <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
     
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
-    names().forEach(n=>n!==mine&&send(n,{t:'wait',h:last,code,link,n,a:P[n].av,ps:list(),need:cfg.need}));
+    names().forEach(n=>n!==mine&&!(cfg.ctl==='phone'&&P[n].c===bossC)&&send(n,{t:'wait',h:last,code,link,n,a:P[n].av,ps:list(),need:cfg.need}));
     app.className='step'+(cfg.step||1);
     document.getElementById('prev').onclick=()=>{cfg.step=1;lobby()};
     const editMe=()=>{editing=true;
@@ -842,6 +911,13 @@ function host(phones,saved){
       document.getElementById('sum').textContent=`${n} فئات • ${need()} لاعبين`};
     app.querySelectorAll('details').forEach(d=>d.ontoggle=()=>cfg.open[d.dataset.k]=d.open);
     app.querySelectorAll('.opt input,.set select').forEach(x=>x.onchange=upd);app.querySelectorAll('.set select').forEach(numberList);upd();
+    if(!phones&&cfg.ctl==='phone'){
+      app.classList.add('remote');
+      app.insertAdjacentHTML('beforeend','<p class="remnote">🎙️ المقدّم يتحكم من جواله</p><button id="take">أتحكم من الشاشة</button>');
+      document.getElementById('take').onclick=takeTv;
+      const html=['set','cat'].map(k=>app.querySelector(`details[data-k=${k}]`).outerHTML).join('').replace(/src="data:[^"]*"/g,'');
+      boss({t:'ctl',html,cfg:{need:cfg.need,kind:cfg.kind,rounds:cfg.rounds,qt:cfg.qt,at:cfg.at,rt:cfg.rt,cats:cfg.cats},ps:list(),n:P[bossC?.n]?bossC.n:null,a:P[bossC?.n]?.av,link,ready:!go.disabled});
+    }
     go.onclick=()=>{
       if(!cfg.cats.length)return;
       if(cfg.step!==2){cfg.step=2;lobby();return}
@@ -928,6 +1004,7 @@ function host(phones,saved){
     if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">▶️ تكملة</button><button id="fresh">🔄 من جديد</button>');
     pauseButton(phase==='end'||(!phones&&cfg.tv!=='host')?null:()=>setPause(true,phones?mine:null));
     const nx=document.getElementById('nx');
+    if(!phones&&cfg.ctl==='phone')boss({t:'bx',end:phase==='end',playing:!!P[bossC?.n]});
     if(nx){nx.onclick=()=>{names().forEach(n=>P[n].score=0);deal();i=0;write()};document.getElementById('fresh').onclick=()=>{names().forEach(n=>P[n].wins=0);last='';phase='lobby';toLobby()}}
   }
 }
@@ -954,7 +1031,7 @@ function player(code){
       c.on('close',()=>{app.innerHTML='<p>نرجع نتصل...</p>';setTimeout(()=>location.reload(),4000)});
       c.on('data',m=>{
         if(m.t==='nm'){name=m.v;store('join',{room,name,pid});if(m.err)warn(m.err);return}
-        document.getElementById('mine').innerHTML=m.t==='wait'?'':box(name,myAv||me);view(m,x=>c.send(x));
+        if(['setup','ctl','bx'].includes(m.t)){if(m.t!=='bx')document.getElementById('mine').innerHTML=''}else document.getElementById('mine').innerHTML=m.t==='wait'?'':box(name,myAv||me);view(m,x=>c.send(x));
       });
     });
   };
