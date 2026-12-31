@@ -54,12 +54,12 @@ button:disabled{opacity:.5}
 .opt.pic span{padding:0;overflow:hidden;background:none}
 .opt.pic img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
 .opt.pic input:checked+span::after{padding:4px;background:var(--hi);color:#3b220d}
-#app .qv{padding-top:14vh}
+#app .qv{padding-top:8px}
 #app .qv h2{font-size:28px;line-height:1.5;margin:0 0 6px}
-#app .qv .quad{margin-top:48px}
+#app .qv .quad{margin-top:32px}
 #app .qv h1{font-size:28px;line-height:1.5;margin:0 0 6px}
 #app .qv>p:first-child{margin:0 0 28px}
-#app .qv .ans{margin-top:48px;gap:26px 10px}
+#app .qv .ans{margin-top:48px;gap:26px 10px;grid-auto-rows:1fr}
 #app .qv .card{margin:0;min-height:64px;padding:8px;font-size:20px;font-weight:700;border-radius:12px}
 #app .qv .card small{font-weight:400;font-size:14px}
 #app .qv>.row{margin-top:12vh}
@@ -168,7 +168,7 @@ body:has(#mk) .grid img{width:100%;height:100%;object-fit:contain;display:block}
 #pz s{width:6px;height:18px;border-radius:3px;background:#eec45a}
 #bar #pz[hidden]{display:none}
 #app .qv .card,.ans .card{border:3px solid #c99a3b}
-#app .qv .card:has(.pins span){padding-top:30px}
+#app .qv .ans .card{padding:30px 8px 12px}
 #app .qv .card.ok{border-color:#ffe29a;color:#fff}
 .pins span{overflow:hidden}
 #ttl{display:none;margin:0;font-size:clamp(20px,6.2vw,34px);white-space:nowrap;text-shadow:0 3px 0 #7a5418}
@@ -183,8 +183,9 @@ body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
 .mb img{filter:drop-shadow(0 4px 0 #7a5418) drop-shadow(0 6px 8px #0007)}
 .plist,.set,details{margin-bottom:14px}
 .ribbon{margin-top:-18px}
-#app .row.s1{flex-direction:column;gap:12px;margin:0 0 14px}
-#app .row.s1 .opt{flex:none}
+#app .kinds{flex-direction:column;gap:12px}
+#app .kinds .opt{flex:none}
+#app .qbox{max-width:640px;margin:8px auto 14px;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:3px solid #ffe29a;outline:2px solid #ffe29a66;outline-offset:4px;background:linear-gradient(#7a2b2b,#4a1414);color:#fff4d0;font-size:clamp(24px,6.5vw,40px);line-height:1.5;box-shadow:var(--sh)}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
 </style>
@@ -649,7 +650,7 @@ function view(m,tx,home){
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   }
   if(m.t==='res')app.innerHTML=m.h;
-  const q=m.q?`<h2>${esc(m.q)}</h2>`:'';
+  const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
     app.innerHTML='<div class="qv">'+q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button></div>';
     document.getElementById('s').onclick=()=>tx({t:'ans',v:document.getElementById('a').value});
@@ -743,20 +744,18 @@ function host(phones,saved){
     }
     if(editing)return;
     keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
-    const old=document.getElementById('own')?.value??own;
+    
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
-    <div class="set s1"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
-    <div class="row s1">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
-    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
-    <textarea class="s1" id="own" rows="2" placeholder="أسئلتك (اختياري): السؤال|الجواب ، كل سؤال بسطر"></textarea><div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
-    document.getElementById('own').value=old;
+    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><p><b>نوع اللعبة</b></p><div class="row kinds">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
+    <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
+    
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
     names().forEach(n=>n!==mine&&send(n,{t:'wait',h:last,code,link,n,a:P[n].av,ps:list(),need:cfg.need}));
     app.className='step'+(cfg.step||1);
     document.getElementById('prev').onclick=()=>{cfg.step=1;lobby()};
-    const editMe=()=>{own=document.getElementById('own').value;editing=true;
+    const editMe=()=>{editing=true;
       editor(mine,P[mine].av,(v,a)=>{if(!rename(mine,v))return warn('الاسم مستخدم، اختر غيره');P[mine].av=a;editing=false;lobby()})};
     const need=()=>on().length+(phones&&!mine?1:0);
     const sh=document.getElementById('share');
@@ -783,7 +782,7 @@ function host(phones,saved){
       if(!cfg.cats.length)return;
       if(cfg.step!==2){cfg.step=2;lobby();return}
       if(need()<cfg.need)return;
-      own=document.getElementById('own').value;names().forEach(n=>P[n].score=0);deal();i=0;write();
+      names().forEach(n=>P[n].score=0);deal();i=0;write();
     };
   }
   const use=()=>{let l=cfg.cats.filter(k=>k!==REL);
@@ -835,13 +834,13 @@ function host(phones,saved){
   }
   function draw(){status();keep();
     if(phones&&(phase==='write'||phase==='vote'))return;
-    let h=phase==='end'?'':`${phase==='reveal'?`<p><b>الجولة ${i+1}/${qs.length}</b></p>`:''}<h1>${esc(qs[i][0])}</h1>`;
+    let h=phase==='end'?'':`${phase==='reveal'?`<p><b>الجولة ${i+1}/${qs.length}</b></p>`:''}<h1 class="qbox">${esc(qs[i][0])}</h1>`;
     if(phase==='write')h+=`<p>${cfg.kind==='type'?'اكتبوا الجواب الصحيح، الأسرع ياخذ أكثر':'اكتبوا جواب يخدع الباقين'}</p><p>جاوب ${names().filter(n=>P[n].ans).length} من ${on().length}</p>`;
     if(phase==='vote')h+='<div class="ans">'+opts.map(o=>`<div class="card">${esc(o.text)}</div>`).join('')+'</div>'+`<p>اختاروا الصح من جوالاتكم، الأسرع ياخذ أكثر</p>`;
     if(phase==='end')h='<h1>🏆 النتيجة النهائية</h1>'+podium();
     if(phase==='reveal'){
       h+='<div class="ans">'+opts.map((o,k)=>{const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k).sort((a,b)=>P[b].left-P[a].left);
-        return`<div class="card ${good?'ok':''}">${esc(o.text)}<br><small>${good?'✔️ الجواب الصحيح':cfg.kind!=='bluff'?'':'خدعة: '+(cfg.kind!=='bluff'?'':o.by.map(esc).join('، ')||'🤖 الكمبيوتر')}</small><div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('')+'</div>';
+        return`<div class="card ${good?'ok':''}">${esc(o.text)}${!good&&cfg.kind==='bluff'?`<br><small>خدعة: ${o.by.map(esc).join('، ')||'🤖 الكمبيوتر'}</small>`:''}<div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('')+'</div>';
       h+=boxes()+'';
     }
     if(phase==='write'||phase==='vote')h+=boxes();
