@@ -144,6 +144,8 @@ body:has(#mk) .grid img{width:100%;height:100%;object-fit:contain;display:block}
 .ph{position:relative}
 .ph>img{display:block;border:3px solid #eec45a}
 #app .ph button{position:absolute;bottom:-8px;left:-14px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;font-size:20px}
+#others1 .pl,#all .pl{width:80px}
+#others1 .pl img,#all .pl img{width:48px;height:48px}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
 </style>
@@ -679,15 +681,15 @@ function host(phones,saved){
     if(editing)return;
     keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     const old=document.getElementById('own')?.value??own;
-    app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div class="head">${phones?meCard(mine,P[mine].av):''}<div class="set s1"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
-    <p class="s2">دخل ${names().length} من ${cfg.need}</p><div class="s2">${boxes()}</div><button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
+    app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div class="head">${phones?meCard(mine,P[mine].av):''}<div class="set s1"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="s1" id="others1"></div></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
+    <p class="s2">دخل ${names().length} من ${cfg.need}</p><div class="s2" id="all"></div><button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
     <div class="row s1">${[['speed','⚡ اختر أسرع'],['type','⌨️ اكتب أسرع'],['bluff','🎭 خدعة']].map(([v,t])=>`<label class="opt"><input type="radio" name="kind" value="${v}" ${cfg.kind===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
     <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
     <textarea class="s1" id="own" rows="2" placeholder="أسئلتك (اختياري): السؤال|الجواب ، كل سؤال بسطر"></textarea><div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
     document.getElementById('own').value=old;
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
-    names().forEach(n=>n!==mine&&send(n,{t:'wait',h:last+boxes(),code,link,n,a:P[n].av}));
+    names().forEach(n=>n!==mine&&send(n,{t:'wait',h:last+seats(names()),code,link,n,a:P[n].av}));
     app.className='step'+(cfg.step||1);
     document.getElementById('prev').onclick=()=>{cfg.step=1;lobby()};
     const ed=document.getElementById('ed');
@@ -698,6 +700,7 @@ function host(phones,saved){
     sh.onclick=()=>{if(navigator.share)navigator.share({title:'لعبة الخدعة',url:link}).catch(()=>{});else navigator.clipboard.writeText(link).then(()=>sh.textContent='انتسخ الرابط ✔️').catch(()=>sh.textContent='انسخ الرابط من فوق')};
     const go=document.getElementById('go');
     const upd=()=>{
+      cfg.need=+app.querySelector('[name=need]').value;document.getElementById('all').innerHTML=seats(names());document.getElementById('others1').innerHTML=seats(names().filter(n=>n!==mine));
       const open=app.querySelector(`.cat[value="${REL}"]`).checked;document.getElementById('subs').hidden=!open;
       if(!open)SUB.forEach(k=>app.querySelector(`.cat[value="${k}"]`).checked=false);
       const a=app.querySelector('.cat[value="أهل البيت"]').checked;document.getElementById('ahl').hidden=!a;
@@ -740,6 +743,7 @@ function host(phones,saved){
   hostBack=()=>{if(editing){editing=false;lobby();return true}return toLobby()};
   function clock(s,done){clearInterval(timer);left=s;total=s;ring(s,s);timer=setInterval(()=>{if(paused)return;left--;if(left<=0)done()},1000)}
   const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}</span>`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
+  const seats=list=>'<div class="row">'+list.map(n=>box(n,P[n].av,'',P[n].wins,n!==mine&&!P[n].c.open)).join('')+'<div class="pl dim"><span style="font-size:32px;line-height:48px">؟</span><b>ننتظر</b></div>'.repeat(Math.max(0,cfg.need-names().length))+'</div>';
   function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
   function vote(){
     phase='vote';const m={};
