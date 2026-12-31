@@ -774,7 +774,7 @@ function view(m,tx,home){
     document.getElementById('ed').onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v});view({...m,n:v,a,ps:m.ps.map(q=>q[0]===m.n?[v,a,q[2]]:q)},tx,home)},m.ps.filter(q=>q[0]!==m.n).map(q=>q[1][0]))};
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   }
-  if(m.t==='board')return showBoard(m.h);
+  if(m.t==='board')return showBoard(m.h,false);
   if(m.t!=='pause')hideBoard();
   if(m.t==='res')app.innerHTML=m.h;
   const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
@@ -880,7 +880,7 @@ function host(phones,saved){
     }
     if(m.t==='vote'&&phase==='vote'){
       const o=opts[m.v];if(!o||o.by.includes(c.n))return;
-      p.vote=m.v;p.fast=Math.ceil(3*left/total);p.left=left;sync(c.n);if(on().every(n=>P[n].vote!=null))reveal();else draw();
+      p.vote=m.v;p.at=Math.max(0,...names().map(n=>P[n].at||0))+1;p.fast=Math.ceil(3*left/total);p.left=left;sync(c.n);if(on().every(n=>P[n].vote!=null))reveal();else draw();
     }
   }
   let pausedBy=null,scoring=null,boardH='';
@@ -994,7 +994,7 @@ function host(phones,saved){
   function clock(s,done){clearInterval(timer);left=s;total=s;ring(s,s);timer=setInterval(()=>{if(paused)return;left--;if(left<=0)done()},1000)}
   const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}</span>`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
   const list=()=>names().map(n=>[n,P[n].av,n===mine||P[n].c.open?1:0]);
-  function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
+  function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote;delete P[n].at});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
   function vote(){
     phase='vote';const m={};
     const add=(t,by)=>{const k=norm(t);m[k]=m[k]||{text:t,by:[]};if(by)m[k].by.push(by)};
@@ -1009,19 +1009,22 @@ function host(phones,saved){
   function reveal(){
     phase='reveal';clearInterval(timer);if(cfg.kind==='type')opts=[{text:qs[i][1],by:[]}];
     const before={};names().forEach(n=>before[n]=P[n].score);
+    // اختر أسرع: أول صح 2×(اللاعبين-1) وينقص نقطتين لكل واحد بعده، والأخير نقطة
+    if(cfg.kind==='speed'){const N=Math.max(2,on().length,names().filter(n=>P[n].vote!=null).length);
+      names().filter(n=>norm(opts[P[n].vote]?.text||'')===norm(qs[i][1])).sort((a,b)=>P[a].at-P[b].at).forEach((n,k)=>P[n].score+=Math.max(1,2*(N-1-k)))}
     names().forEach(n=>{const o=opts[P[n].vote];if(!o)return;
-      if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind==='speed'?2:cfg.kind==='type'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
+      if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind==='speed'?0:cfg.kind==='type'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
     names().forEach(n=>P[n].gain=P[n].score-before[n]);
     names().forEach(sync);draw();
     clock(cfg.rt,()=>{scores(()=>{if(++i<qs.length)write();else{phase='end';const top=Math.max(...names().map(n=>P[n].score));names().forEach(n=>{if(top&&P[n].score===top)P[n].wins=(P[n].wins||0)+1});clearInterval(timer);ring(0);draw()}})});
   }
   function scores(next){
     scoring=next;clearInterval(timer);ring(0);pauseButton(null);
-    const top=Math.max(qs.length*({speed:2,type:20}[cfg.kind]||3),...names().map(n=>P[n].score)),pc=v=>Math.round(100*v/top);
+    const top=Math.max(qs.length*({speed:2*Math.max(1,names().length-1),type:20}[cfg.kind]||3),...names().map(n=>P[n].score)),pc=v=>Math.round(100*v/top);
     const h=names().sort((a,b)=>P[b].score-P[a].score).map(n=>{const g=P[n].gain||0,v=P[n].score;
       return`<div class="sr">${av(P[n].av,48)}<div class="sm"><div class="sn"><b>${esc(n)}</b>${g?`<em class="gain">+${g}</em>`:''}<span class="sc" data-from="${v-g}" data-to="${v}">${v}</span></div><div class="bar"><i style="width:${pc(v-g)}%" data-w="${pc(v)}"></i></div></div></div>`}).join('');
     boardH=h;const go=()=>{clearInterval(timer);scoring=null;hideBoard();next()};
-    if(phones)showBoard(h,go);else{showBoard(h,false);clock(5,go)}
+    showBoard(h,false);clock(5,go);
     if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));
   }
   function status(){
@@ -1037,7 +1040,7 @@ function host(phones,saved){
     if(phase==='vote')h+=`<p class="hint">الخيارات في جوالاتكم<br><small>الأسرع ياخذ أكثر</small></p>`;
     if(phase==='end')h='<h1>🏆 النتيجة النهائية</h1>'+podium();
     if(phase==='reveal'){
-      h+='<div class="ans">'+opts.map((o,k)=>{const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k).sort((a,b)=>P[b].left-P[a].left);
+      h+='<div class="ans">'+opts.map((o,k)=>{const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k).sort((a,b)=>cfg.kind==='speed'?P[a].at-P[b].at:P[b].left-P[a].left);
         return`<div class="card ${good?'ok':''}">${esc(o.text)}${!good&&cfg.kind==='bluff'?`<br><small>خدعة: ${o.by.map(esc).join('، ')||'🤖 الكمبيوتر'}</small>`:''}<div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('')+'</div>';
     }
     if(phase==='write'||phase==='vote')h+=boxes();
