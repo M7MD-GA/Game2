@@ -685,7 +685,7 @@ function host(phones,saved){
   function receive(c,m){
     if(m.t==='join'){
       const n=String(m.name).slice(0,14);
-      if(!P[n]&&names().length>=cfg.need)return c.send({t:'msg',v:'الغرفة مكتملة'});
+      if(!P[n]&&names().length>=cfg.need){const gone=phase==='lobby'&&names().find(k=>k!==mine&&!P[k].c.open);if(!gone)return c.send({t:'msg',v:'الغرفة مكتملة'});delete P[gone]}
       if(P[n]&&P[n].c.open&&P[n].c!==c&&P[n].pid!==m.pid)return c.send({t:'msg',v:'الاسم مستخدم، حدّث الصفحة واختر غيره'});
       P[n]=P[n]||{score:0};P[n].c=c;c.n=n;P[n].av=clean(m.av);P[n].pid=m.pid;
       if(phase==='lobby')lobby();else sync(n);
@@ -746,7 +746,7 @@ function host(phones,saved){
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
-    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
+    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين</b><small>الحد الأقصى لعدد اللاعبين في الغرفة</small></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
     <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
     
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
@@ -760,6 +760,7 @@ function host(phones,saved){
     sh.onclick=()=>{if(navigator.share)navigator.share({title:'لعبة الخدعة',url:link}).catch(()=>{});else navigator.clipboard.writeText(link).then(()=>sh.textContent='انتسخ الرابط ✔️').catch(()=>sh.textContent='انسخ الرابط من فوق')};
     const go=document.getElementById('go');
     const upd=()=>{
+      [...app.querySelector('[name=need]').options].forEach(o=>o.disabled=+o.value<names().length);
       cfg.need=+app.querySelector('[name=need]').value;const pn=document.getElementById('panel');pn.innerHTML=panel(list(),cfg.need,mine);
       const ed=document.getElementById('ed');if(ed)ed.onclick=editMe;pn.querySelectorAll('.add').forEach(x=>x.onclick=()=>invite(link));
       const open=app.querySelector(`.cat[value="${REL}"]`).checked;document.getElementById('subs').hidden=!open;
@@ -771,7 +772,7 @@ function host(phones,saved){
       const ahl=!!app.querySelector(`.cat[value="${REL}"]:checked`),ks=app.querySelector('[name=kind]'),bl=ks.querySelector('[value=bluff]');
       bl.disabled=ahl;if(ahl&&ks.value==='bluff')ks.value='speed';if(ks.nextSibling)ks.nextSibling.textContent=ks.selectedOptions[0].text;cfg.cats=[...app.querySelectorAll('.cat:checked')].map(x=>x.value);cfg.rounds=+app.querySelector('[name=rounds]').value;cfg.need=+app.querySelector('[name=need]').value;cfg.kind=ks.value;
       ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]`).value);
-      go.disabled=!cfg.cats.length||(cfg.step===2&&need()<cfg.need);go.textContent=cfg.step!==2?'التالي':need()<cfg.need?`ننتظر اللاعبين (${need()} من ${cfg.need})`:'ابدأ اللعبة';
+      go.disabled=!cfg.cats.length||(cfg.step===2&&!need());go.textContent=cfg.step!==2?'التالي':!need()?'ننتظر اللاعبين':'ابدأ اللعبة';
       const n=cfg.cats.length?use().length:0;document.getElementById('picked').textContent=`(مختار ${n} من ${Object.keys(CATS).length})`;
       document.getElementById('sum').textContent=`${n} فئات • ${need()} لاعبين`};
     app.querySelectorAll('details').forEach(d=>d.ontoggle=()=>cfg.open[d.dataset.k]=d.open);
@@ -779,7 +780,7 @@ function host(phones,saved){
     go.onclick=()=>{
       if(!cfg.cats.length)return;
       if(cfg.step!==2){cfg.step=2;lobby();return}
-      if(need()<cfg.need)return;
+      if(!need())return;
       names().forEach(n=>P[n].score=0);deal();i=0;write();
     };
   }
