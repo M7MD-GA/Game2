@@ -8,7 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <style>
-:root{--bg:#2b1055;--fg:#fff;--card:#fff;--ink:#2b1055;--hi:#ffd23f;--ok:#2ec4a0}
+:root{--bg:#1f130a;--fg:#fff;--card:#f8ecc9;--ink:#3b220d;--hi:#eec45a;--ok:#2fa56f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Tahoma,sans-serif;text-align:center;padding:16px}
 main{max-width:900px;margin:auto}
@@ -38,22 +38,22 @@ button:disabled{opacity:.5}
 .grid img{width:100%;height:auto}
 #mine .pl img,#others .pl img,.game .pl img{width:40px;height:40px}
 .maker{background:#ffffff14;border-radius:20px;padding:12px;margin:8px 0}
-.stage{background:radial-gradient(circle,#4dabf7,#1c4ed8);border:6px solid #2ec4a0;border-radius:18px;padding:12px;width:max-content;margin:auto}
+.stage{background:radial-gradient(circle,#8a5a2a,#2a180b);border:6px solid #c99a3b;border-radius:18px;padding:12px;width:max-content;margin:auto}
 .maker .dice{width:auto;padding:8px 16px;font-size:16px}
 .tabs{display:flex;gap:4px}
 .tabs button{margin:0;padding:8px 2px;font-size:15px;background:#ffffff30;color:#fff;border-radius:12px 12px 0 0}
-.tabs button.sel{background:#1c7ed6}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;background:#1c7ed6;border-radius:0 0 14px 14px;padding:10px;max-height:220px;overflow-y:auto}
-.grid button{margin:0;padding:4px;background:#e7eefc}
+.tabs button.sel{background:#4a2c14}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;background:#4a2c14;border-radius:0 0 14px 14px;padding:10px;max-height:220px;overflow-y:auto}
+.grid button{margin:0;padding:4px;background:#f3e2b4}
 .grid button.sel{background:#fff;box-shadow:0 0 0 4px var(--hi)}
-.set{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eef2ff;color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:8px;text-align:right}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8ecc9;color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:8px;text-align:right}
 .set small{display:block;font-size:13px;opacity:.7}
 .set select{font:inherit;font-size:20px;font-weight:700;border-radius:10px;padding:6px 14px}
-.foot{position:sticky;bottom:0;background:#1c7ed6;border-radius:18px 18px 0 0;padding:10px}
+.foot{position:sticky;bottom:0;background:#4a2c14;border-radius:18px 18px 0 0;padding:10px}
 .opt.pic{flex:0 0 calc(50% - 5px);max-width:220px}
 .opt.pic span{padding:0;overflow:hidden;background:none}
 .opt.pic img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
-.opt.pic input:checked+span::after{padding:4px;background:var(--hi);color:#2b1055}
+.opt.pic input:checked+span::after{padding:4px;background:var(--hi);color:#3b220d}
 #app .qv{padding-top:14vh}
 #app .qv h2{font-size:28px;line-height:1.5;margin:0 0 6px}
 #app .qv .quad{margin-top:48px}
@@ -77,14 +77,14 @@ button:disabled{opacity:.5}
 .ans .card{min-height:64px;display:flex;flex-direction:column;justify-content:center}
 #mine[hidden]{display:none}
 .podium{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.place{display:flex;flex-direction:column;align-items:center;border-radius:16px;padding:10px;color:#2b1055}
+.place{display:flex;flex-direction:column;align-items:center;border-radius:16px;padding:10px;color:#3b220d}
 .p1{width:300px;max-width:100%;margin:0 max(0px,calc(50% - 150px));background:linear-gradient(#fff3a0,#f2b705);font-size:28px}
 .p2{width:46%;max-width:220px;background:linear-gradient(#fff,#b8c0cc);font-size:22px}
 .p3{width:40%;max-width:190px;background:linear-gradient(#f3c49a,#b87333);font-size:19px}
 .p4{width:100px;background:#ffffff1f;color:#fff;font-size:15px}
 .card{position:relative;margin-top:28px}
 .pins{position:absolute;top:-24px;left:8px;display:flex;direction:ltr}
-.pins span{width:52px;height:52px;border-radius:50%;background:#2b1055;border:3px solid var(--hi);display:flex;align-items:center;justify-content:center}
+.pins span{width:52px;height:52px;border-radius:50%;background:#3b220d;border:3px solid var(--hi);display:flex;align-items:center;justify-content:center}
 .pins span+span{margin-left:-10px}
 #ov{position:fixed;inset:0;background:#000d;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}
 #ov[hidden]{display:none}
@@ -117,6 +117,29 @@ details .row{margin-top:10px}
 #qr{background:#fff;padding:16px;border-radius:12px;width:max-content;margin:12px auto}
 .ok{background:var(--ok)}
 .big{font-size:64px;font-weight:800;color:var(--hi);letter-spacing:8px}
+body{background:radial-gradient(circle at 50% 0,#6b431d 0,var(--bg) 70%) fixed var(--bg);min-height:100dvh}
+button{background:linear-gradient(#ffe29a,#d9a63c);border:2px solid #fff0bf;box-shadow:0 3px 0 #7a5418}
+details,section,.maker,.foot{background:linear-gradient(#563418,#3a2210);border:2px solid #c99a3b}
+.pl{background:#4a2c14;border-color:#c99a3b}
+.pins span{background:#4a2c14}
+h1,h2{color:#ffe29a}
+input{border:2px solid #c99a3b;text-align:center}
+#bar button#pz,.tabs button{background:#4a2c14;color:#fff}
+/* character screen: everything fits, page does not move */
+body:has(#mk){height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:8px 12px}
+body:has(#mk) #bar{width:100%}
+body:has(#mk) main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+body:has(#mk) #others,body:has(#mk) #mine{display:none}
+body:has(#mk) #mk{flex:1;min-height:0;display:flex;flex-direction:column}
+body:has(#mk) .stage{flex:none;width:100%!important;max-width:260px;padding:8px}
+body:has(#mk) .pv img{width:clamp(60px,13dvh,120px);height:auto}
+body:has(#mk) .stage input,body:has(#mk) #app>input,body:has(#mk) #app>button{margin:4px 0;padding:10px}
+body:has(#mk) .grid{flex:1;min-height:0;width:100%;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;padding:8px;margin:8px auto;border:2px solid #c99a3b}
+body:has(#mk) .grid button{min-height:0;margin:0;padding:3px;box-shadow:none}
+body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok)}
+body:has(#mk) .grid img{width:100%;height:100%;object-fit:contain;display:block}
+#pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
+#pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
 </style>
 </head>
 <body>
@@ -517,6 +540,12 @@ function pauseButton(fn){const b=document.getElementById('pz');b.hidden=!fn;b.on
 function overlay(v,resume,home){document.getElementById('ov').hidden=!v;
   for(const [id,f] of [['res',resume],['ovb',home]]){const b=document.getElementById(id);b.style.display=f?'':'none';b.onclick=f}}
 
+function warn(t){
+  document.activeElement?.blur();document.getElementById('pop')?.remove();
+  const d=document.createElement('div');d.id='pop';d.setAttribute('role','alertdialog');
+  d.innerHTML=`<div><p>⚠️ ${t}</p><button>تمام</button></div>`;
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);
+}
 function picker(el,change,input=''){
   let me;try{me=JSON.parse(localStorage.getItem('av'))}catch(e){}
   me=clean(me);myAv=me;
@@ -621,10 +650,10 @@ function host(phones,saved){
     if(phase!=='lobby')return;
     if(phones&&!mine){
       back.hidden=false;document.getElementById('mine').innerHTML='';
-      app.className='';app.innerHTML='<div id="mk"></div><button id="nxt">التالي</button><p id="er"></p>';
+      app.className='';app.innerHTML='<div id="mk"></div><button id="nxt">التالي</button>';
       const a=picker(document.getElementById('mk'),null,'<input id="hn" maxlength="14" placeholder="اسمك بالعربي">');
       document.getElementById('nxt').onclick=()=>{const v=document.getElementById('hn').value.trim();
-        if(!okName(v)){document.getElementById('er').textContent='لازم تكتب اسمك بالعربي';return}
+        if(!okName(v)){warn('لازم تكتب اسم عربي');return}
         mine=v;local.n=v;P[v]={score:0,c:local,av:a.slice()};lobby()};
       return;
     }
@@ -744,13 +773,13 @@ function host(phones,saved){
 
 /* ---------- جوال اللاعب ---------- */
 function player(code){
-  app.innerHTML=`<div id="mk"></div><input id="c" inputmode="numeric" placeholder="رمز الغرفة"><button id="j">التالي</button><p id="er"></p>`;
+  app.innerHTML=`<div id="mk"></div><input id="c" inputmode="numeric" placeholder="رمز الغرفة"><button id="j">التالي</button>`;
   const $=id=>document.getElementById(id);
   const me=picker($('mk'),null,'<input id="n" maxlength="14" placeholder="اسمك بالعربي">');
   const old=store('join');$('c').value=code||old?.room||'';if(code)$('c').hidden=true;
   let pid=store('pid');if(!pid)store('pid',pid=Math.random().toString(36).slice(2));
   $('j').onclick=()=>{
-    const name=$('n').value.trim(),room=$('c').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!okName(name)){$('er').textContent='لازم تكتب اسمك بالعربي';return}if(!room)return;back.hidden=true;store('join',{room,name});
+    const name=$('n').value.trim(),room=$('c').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!okName(name)){warn('لازم تكتب اسم عربي');return}if(!room)return;back.hidden=true;store('join',{room,name});
     app.innerHTML='<p>جاري الاتصال...</p>';
     let wait;
     const fail=e=>{clearTimeout(wait);app.innerHTML=`<p>ما قدرت أتصل بالغرفة ${esc(room)}. تأكد إن الشاشة الرئيسية مفتوحة والرمز نفسه</p><p dir="ltr">${esc(e&&e.type||'timeout')}</p><button onclick="location.reload()">حاول مرة ثانية</button>`};
