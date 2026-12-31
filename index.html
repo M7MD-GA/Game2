@@ -184,6 +184,9 @@ body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
 .plist,.set,details{margin-bottom:14px}
 .ribbon{margin-top:-18px}
 #app .qbox{max-width:640px;margin:8px auto 14px;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:3px solid #ffe29a;outline:2px solid #ffe29a66;outline-offset:4px;background:linear-gradient(#7a2b2b,#4a1414);color:#fff4d0;font-size:clamp(24px,6.5vw,40px);line-height:1.5;box-shadow:var(--sh)}
+.gain{display:block;margin:4px 0;padding:2px 10px;border-radius:12px;border:2px solid #ffe29a;background:linear-gradient(#2fa56f,#1d7049);color:#fff;font-style:normal;font-weight:800;font-size:18px;box-shadow:var(--sh);animation:gain .6s ease-out}
+.pl .sc{font-size:26px;font-weight:800;color:#ffe29a}
+@keyframes gain{from{transform:scale(2.2);opacity:0}}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
 </style>
@@ -622,6 +625,13 @@ function editor(name,a,done){
   en.value=name;
   document.getElementById('ok').onclick=()=>{const v=en.value.trim();if(!okName(v))return warn('لازم تكتب اسم عربي');done(v,sel.slice())};
 }
+function countUp(){
+  document.querySelectorAll('.sc[data-to]').forEach(e=>{
+    const a=+e.dataset.from,b=+e.dataset.to;let t0;e.textContent=a;
+    const step=t=>{t0??=t;const k=Math.min(1,Math.max(0,(t-t0-600)/1000));e.textContent=Math.round(a+(b-a)*k);if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}
 function picker(el,change,input='',init){
   let me;try{me=JSON.parse(localStorage.getItem('av'))}catch(e){}
   me=clean(init||me);myAv=me;
@@ -647,7 +657,7 @@ function view(m,tx,home){
     document.getElementById('ed').onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v});view({...m,n:v,a,ps:m.ps.map(q=>q[0]===m.n?[v,a,q[2]]:q)},tx,home)})};
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   }
-  if(m.t==='res')app.innerHTML=m.h;
+  if(m.t==='res'){app.innerHTML=m.h;countUp()}
   const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
     app.innerHTML='<div class="qv">'+q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button></div>';
@@ -804,7 +814,7 @@ function host(phones,saved){
   }
   hostBack=()=>{if(editing){editing=false;lobby();return true}return toLobby()};
   function clock(s,done){clearInterval(timer);left=s;total=s;ring(s,s);timer=setInterval(()=>{if(paused)return;left--;if(left<=0)done()},1000)}
-  const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}</span>`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
+  const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}${phase==='reveal'&&P[n].gain?`<em class="gain">+${P[n].gain}</em><span class="sc" data-from="${P[n].score-P[n].gain}" data-to="${P[n].score}">${P[n].score}</span>`:`<span>${P[n].score}</span>`}`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
   const list=()=>names().map(n=>[n,P[n].av,n===mine||P[n].c.open?1:0]);
   function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
   function vote(){
@@ -820,8 +830,10 @@ function host(phones,saved){
   }
   function reveal(){
     phase='reveal';clearInterval(timer);if(cfg.kind==='type')opts=[{text:qs[i][1],by:[]}];
+    const before={};names().forEach(n=>before[n]=P[n].score);
     names().forEach(n=>{const o=opts[P[n].vote];if(!o)return;
-      if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind!=='bluff'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
+      if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind==='speed'?2:cfg.kind==='type'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
+    names().forEach(n=>P[n].gain=P[n].score-before[n]);
     names().forEach(sync);draw();
     clock(cfg.rt,()=>{if(++i<qs.length)write();else{phase='end';const top=Math.max(...names().map(n=>P[n].score));names().forEach(n=>{if(top&&P[n].score===top)P[n].wins=(P[n].wins||0)+1});clearInterval(timer);ring(0);draw()}});
   }
@@ -845,7 +857,7 @@ function host(phones,saved){
     if(phase==='write'||phase==='vote')h+=boxes();
     if(phase==='end')ring(0);pauseButton(null);
     if(phase==='reveal')h=`<div class="qv">${h}</div>`;
-    app.innerHTML=h;
+    app.innerHTML=h;countUp();
     setTimeout(()=>fit(true));
     if(phones||phase==='end'){names().forEach(n=>n!==mine&&send(n,{t:'res',run:phase!=='end',h}));document.getElementById('mine').hidden=true}
     if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">▶️ تكملة</button><button id="fresh">🔄 من جديد</button>');
