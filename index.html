@@ -48,7 +48,9 @@ button:disabled{opacity:.5}
 #bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;max-width:900px;margin:0 auto 4px}
 #bar button{width:auto;margin:0;padding:8px 14px;font-size:18px}
 #back{grid-column:1;justify-self:start}
-#bar #ring{grid-column:2;margin:0;width:48px;height:48px;position:static}
+.mid{grid-column:2;display:flex;align-items:center;gap:10px;font-size:22px}
+.pl.dim{opacity:.4}
+#bar #ring{margin:0;width:48px;height:48px;position:static}
 #pz{grid-column:3;justify-self:end}
 #bar [hidden]{display:none}
 .ans{display:grid;grid-template-columns:repeat(2,1fr);gap:0 10px}
@@ -75,8 +77,8 @@ details .row{margin-top:10px}
 </style>
 </head>
 <body>
-<header id="bar"><button id="back" hidden>رجوع</button><div id="ring" hidden></div><button id="pz" hidden aria-label="إيقاف">⏸️</button></header><div id="ov" hidden><h1>⏸️ اللعبة موقفة</h1><button id="res">▶️ أكمل اللعب</button><button id="ovb">↩️ رجوع لشاشة الباركود</button></div><div id="mine"></div>
-<main id="app"></main>
+<header id="bar"><button id="back" hidden>رجوع</button><div class="mid"><div id="ring" hidden></div><b id="cnt"></b></div><button id="pz" hidden aria-label="إيقاف">⏸️</button></header><div id="ov" hidden><h1>⏸️ اللعبة موقفة</h1><button id="res">▶️ أكمل اللعب</button><button id="ovb">↩️ رجوع لشاشة الباركود</button></div><div id="mine"></div>
+<main id="app"></main><div id="others" class="row"></div>
 <script>
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -385,6 +387,15 @@ const rr=x=>`<rect x="18" y="32" width="64" height="62" rx="${x}"`,pg=d=>`<path 
 const SHAPES=[rr(12),rr(0),rr(31),'<circle cx="50" cy="63" r="33"',pg('M18 94V64a32 32 0 0164 0v30z'),pg('M18 32h64v30a32 32 0 01-64 0z'),pg('M50 30l34 18v30L50 97 16 78V48z'),pg('M50 28l38 35-38 35-38-35z'),pg('M28 32h44l16 62H12z'),pg('M12 32h76L72 94H28z')];
 const mo=d=>`<path d="${d}" stroke="#111" stroke-width="4" fill="none"/>`;
 const MOUTHS=[mo('M38 78q12 9 24 0'),mo('M38 80h24'),mo('M38 84q12-9 24 0'),'<circle cx="50" cy="81" r="6" fill="#111"/>','<path d="M34 74h32q-4 18-16 18t-16-18z" fill="#111"/>',mo('M38 82q14 4 24-8'),mo('M36 80l7-5 7 6 7-6 7 5'),mo('M38 77q12 8 24 0')+'<path d="M45 82h11v6q-5 8-11 0z" fill="#ff5d8f"/>','<path d="M50 78q-10-8-22 4 14 6 22-1 8 7 22 1-12-12-22-4z" fill="#3b2313"/>','<path d="M36 74h28v10H36z" fill="#fff" stroke="#111" stroke-width="3"/>'+mo('M50 74v10')];
+COL.push('#1c7ed6','#2b8a3e','#e8590c','#9c36b5','#fcc2d7','#96f2d7','#495057','#c92a2a');
+for(const [x,y] of [[36,4],[36,12],[32,9],[40,9]])EYES.push(eye(x,y)+eye(100-x,y));
+['⭐','💎','🔥','💲'].forEach(t=>EYES.push([36,64].map(x=>`<text x="${x}" y="66" font-size="20" text-anchor="middle">${t}</text>`).join('')));
+EYES.push(eye(36,10)+mo('M54 58h20'),eye(30,8)+eye(50,8)+eye(70,8));
+['🌸','🍀','⭐','🎧','🍉','🐱','⚽','🌙'].forEach(t=>HATS.push(`<text x="50" y="34" font-size="34" text-anchor="middle">${t}</text>`));
+for(const n of [3,5,6,8,10,12])SHAPES.push('<polygon points="'+[...Array(n)].map((_,i)=>{const t=i*2*Math.PI/n-Math.PI/2,R=n===3?44:35;return (50+R*Math.cos(t)).toFixed(0)+','+(63+R*Math.sin(t)).toFixed(0)}).join(' ')+'"');
+for(const n of [8,12])SHAPES.push('<polygon points="'+[...Array(n*2)].map((_,i)=>{const t=i*Math.PI/n,R=i%2?30:39;return (50+R*Math.cos(t)).toFixed(0)+','+(63+R*Math.sin(t)).toFixed(0)}).join(' ')+'"');
+for(const x of ['la','om'])SHAPES.push(x==='la'?'<ellipse cx="50" cy="63" rx="40" ry="28"':'<ellipse cx="50" cy="63" rx="27" ry="34"');
+['M30 76q20 18 40 0','M44 80h12','M38 80q6-8 12 0t12 0','M40 74l10 10 10-10','M36 76h28q-14 20-28 0','M42 78q8 10 16 0','M36 84q14-14 28 0','M38 76l24 8','M40 80a10 6 0 1020 0a10 6 0 10-20 0','M34 78q8 6 16 0q8 6 16 0'].forEach(d=>MOUTHS.push(mo(d)));
 const LEN=[COL.length,HATS.length,EYES.length,SHAPES.length,MOUTHS.length];
 const clean=a=>LEN.map((l,k)=>Math.abs(parseInt(a&&a[k])||0)%l);
 const av=(a,z=48)=>`<svg viewBox="0 0 100 100" width="${z}" height="${z}" style="vertical-align:middle">${SHAPES[a[3]]} fill="${COL[a[0]]}"/>${EYES[a[2]]}${MOUTHS[a[4]]}${HATS[a[1]]}</svg>`;
@@ -396,7 +407,7 @@ function ring(left,total){
   const step=()=>{const x=Math.max(0,end-Date.now())/10/total;e.style.setProperty('--p',x+'%');if(!x)clearInterval(ringT)};
   step();ringT=setInterval(step,100);
 }
-const box=(n,a,extra='')=>`<div class="pl">${av(a,72)}<b>${esc(n)}</b>${extra}</div>`;
+const box=(n,a,extra='',w=0,dim=false)=>`<div class="pl${dim?' dim':''}">${av(a,72)}<b>${esc(n)}</b>${w?`<small>🏆 ${w}</small>`:''}${extra}</div>`;
 
 function fit(on){
   app.classList.toggle('game',on);app.style.zoom=1;if(!on)return;
@@ -415,6 +426,9 @@ function picker(el){
   show();  return me;
 }
 function view(m,tx,home){
+  const O=document.getElementById('others'),C=document.getElementById('cnt');
+  if(m.t==='st'){C.textContent=m.c;O.innerHTML=m.h;document.getElementById('mine').hidden=!!m.h;return}
+  if(m.t==='res'||m.t==='wait'){O.innerHTML='';C.textContent=''}
   if(m.t!=='pause')setTimeout(()=>fit(m.t==='res'||m.t==='vote'));
   if(m.t==='pause'){ring(m.left,m.total);if(m.v)clearInterval(ringT);overlay(m.v,m.can?()=>tx({t:'pause',v:false}):null,home);return}
   document.getElementById('mine').hidden=m.t==='res'||m.t==='wait';
@@ -492,7 +506,7 @@ function host(phones){
   }
   function lobby(){
     const chips=(n,list)=>list.map(v=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${cfg[n]===v?'checked':''}><span>${v}</span></label>`).join('');
-    if(phase!=='lobby')return;back.hidden=true;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
+    if(phase!=='lobby')return;document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=true;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     const old=document.getElementById('own')?.value||'';
     app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${phones?`<input id="hn" maxlength="14" placeholder="اسمك" value="${esc(mine||cfg.name||'')}"><div id="me"></div>`:''}${last}<p>امسحوا الباركود بكاميرا الجوال، أو ادخلوا الرابط والرمز</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="card" dir="ltr">${esc(link)}</div><div class="big">${code}</div>
     <p>${names().length?boxes():'بانتظار اللاعبين'}</p>
@@ -526,14 +540,14 @@ function host(phones){
   let own='';
   function deal(){qs=mix((own.includes('|')?own:cfg.cats.map(k=>CATS[k]).join('\n')).split('\n').filter(l=>l.includes('|')).map(l=>l.split('|').map(s=>s.trim()))).slice(0,cfg.rounds);}
   let last='';
-  const podium=()=>'<div class="podium">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k)=>`<div class="place p${Math.min(k+1,4)}"><b>${['🥇 الأول','🥈 الثاني','🥉 الثالث'][k]||'المركز '+(k+1)}</b>${av(P[n].av,[120,90,70][k]||44)}<b>${esc(n)}</b><span>${P[n].score}</span></div>`).join('')+'</div>';
+  const podium=()=>'<div class="podium">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k)=>`<div class="place p${Math.min(k+1,4)}"><b>${['🥇 الأول','🥈 الثاني','🥉 الثالث'][k]||'المركز '+(k+1)}</b>${av(P[n].av,[120,90,70][k]||44)}<b>${esc(n)}${P[n].wins?' 🏆'+P[n].wins:''}</b><span>${P[n].score}</span></div>`).join('')+'</div>';
   function toLobby(){
     clearInterval(timer);setPause(false);if(phase==='reveal'||phase==='end')last='<h2>نتيجة آخر لعبة</h2>'+boxes();
     phase='lobby';lobby();
   }
   hostBack=toLobby;
   function clock(s,done){clearInterval(timer);left=s;total=s;ring(s,s);timer=setInterval(()=>{if(paused)return;left--;if(left<=0)done()},1000)}
-  const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}${(phase==='write'&&P[n].ans)||(phase==='vote'&&P[n].vote!=null)?' ✔️':''}</span>`)).join('')+'</div>';
+  const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}</span>`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
   function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
   function vote(){
     phase='vote';const m={};
@@ -551,9 +565,15 @@ function host(phones){
     names().forEach(n=>{const o=opts[P[n].vote];if(!o)return;
       if(norm(o.text)===norm(qs[i][1]))P[n].score+=cfg.kind!=='bluff'?10+Math.ceil(10*P[n].left/total):2+P[n].fast;else o.by.forEach(b=>P[b].score++)});
     names().forEach(sync);draw();
-    clock(cfg.rt,()=>{if(++i<qs.length)write();else{phase='end';clearInterval(timer);ring(0);draw()}});
+    clock(cfg.rt,()=>{if(++i<qs.length)write();else{phase='end';const top=Math.max(...names().map(n=>P[n].score));names().forEach(n=>{if(top&&P[n].score===top)P[n].wins=(P[n].wins||0)+1});clearInterval(timer);ring(0);draw()}});
   }
-  function draw(){
+  function status(){
+    const run=phase==='write'||phase==='vote';
+    const c=run?names().filter(n=>P[n].c.open&&(phase==='write'?P[n].ans:P[n].vote!=null)).length+'/'+on().length:'';
+    document.getElementById('cnt').textContent=c;
+    if(phones){const m={t:'st',c,h:run?boxes():''};names().forEach(n=>send(n,m))}
+  }
+  function draw(){status();
     if(phones&&(phase==='write'||phase==='vote'))return;
     let h=phase==='end'?'':`<p>سؤال ${i+1} من ${qs.length}</p><h1>${esc(qs[i][0])}</h1>`;
     if(phase==='write')h+=`<p>${cfg.kind==='type'?'اكتبوا الجواب الصحيح، الأسرع ياخذ أكثر':'اكتبوا جواب يخدع الباقين'}</p><p>جاوب ${names().filter(n=>P[n].ans).length} من ${on().length}</p>`;
@@ -569,10 +589,10 @@ function host(phones){
     app.innerHTML=h;
     setTimeout(()=>fit(true));
     if(phones||phase==='end'){names().forEach(n=>n!==mine&&send(n,{t:'res',run:phase!=='end',h}));document.getElementById('mine').hidden=true}
-    if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">📱 شاشة الباركود</button>');
-    pauseButton(phase==='end'?null:()=>setPause(true));
+    if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">▶️ تكملة</button><button id="fresh">🔄 من جديد</button>');
+    pauseButton(phase==='end'?null:()=>setPause(true,phones?mine:null));
     const nx=document.getElementById('nx');
-    if(nx)nx.onclick=toLobby;
+    if(nx){nx.onclick=toLobby;document.getElementById('fresh').onclick=()=>{names().forEach(n=>P[n].wins=0);last='';phase='lobby';toLobby()}}
   }
 }
 
