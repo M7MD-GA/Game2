@@ -199,6 +199,26 @@ body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
 @keyframes gain{from{transform:scale(2.2);opacity:0}}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
+@media (orientation:landscape){
+main:has(.ans),main:has(.quad){max-width:1200px}
+#app.game .qbox{max-width:none;width:100%;min-height:18vh;margin:1vh auto 4vh;padding:2vh 2vw;font-size:clamp(24px,6.5vh,60px)}
+#app.game .qv{padding-top:0}
+#app.game .ans,#app.game .qv .ans,#app.game .quad,#app.game .qv .quad{max-width:none;margin:0 auto;gap:4vh 2vw}
+#app.game .ans .card,#app.game .qv .ans .card{margin:0;min-height:18vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 10px 1vh;font-size:clamp(20px,5.5vh,48px)}
+#app.game .quad button{min-height:18vh;font-size:clamp(20px,5.5vh,48px)}
+#app.game>p,#app.game .qv>p{margin:1vh 0}
+#app.game>.row{margin-top:3vh}
+.pins{top:-4vh}
+.pins span{width:clamp(52px,10vh,96px);height:clamp(52px,10vh,96px)}
+.pins img{width:100%;height:100%}
+#sb>div{max-width:760px}
+#sb h2{font-size:clamp(30px,7vh,56px)}
+#sb .sn{font-size:clamp(20px,4.5vh,36px)}
+#sb .sn .sc{font-size:clamp(26px,6vh,48px)}
+#sb .sr>img{width:clamp(48px,10vh,90px);height:auto}
+#sb .bar{height:clamp(20px,3.5vh,32px)}
+#sb button{font-size:clamp(20px,4.5vh,36px)}
+}
 </style>
 </head>
 <body>
@@ -646,7 +666,7 @@ function hideBoard(){document.getElementById('sb')?.remove()}
 function showBoard(html,ok){
   hideBoard();
   const d=document.createElement('div');d.id='sb';d.setAttribute('role','dialog');
-  d.innerHTML=`<div><h2>النقاط</h2>${html}${ok?'<button>تمام</button>':'<p>ننتظر صاحب الغرفة يضغط «تمام»</p>'}</div>`;
+  d.innerHTML=`<div><h2>النقاط</h2>${html}${ok?'<button>التالي</button>':'<p>ننتظر صاحب الغرفة يضغط «التالي»</p>'}</div>`;
   const b=d.querySelector('button');if(b)b.onclick=()=>{b.disabled=true;ok()};document.body.appendChild(d);
   countUp();
   requestAnimationFrame(()=>requestAnimationFrame(()=>d.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')));
@@ -882,7 +902,6 @@ function host(phones,saved){
     if(phase==='reveal'){
       h+='<div class="ans">'+opts.map((o,k)=>{const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k).sort((a,b)=>P[b].left-P[a].left);
         return`<div class="card ${good?'ok':''}">${esc(o.text)}${!good&&cfg.kind==='bluff'?`<br><small>خدعة: ${o.by.map(esc).join('، ')||'🤖 الكمبيوتر'}</small>`:''}<div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('')+'</div>';
-      h+=boxes()+'';
     }
     if(phase==='write'||phase==='vote')h+=boxes();
     if(phase==='end')ring(0);pauseButton(null);
