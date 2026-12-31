@@ -1094,10 +1094,23 @@ let fitT;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(
 new MutationObserver(refit).observe(document.body,{childList:true,subtree:true});addEventListener('resize',refit);
 let leaveRoom=null;
 let inHost=false,hostBack=null;
-back.onclick=()=>{if(inHost&&hostBack&&hostBack())return;const leave=()=>{if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leave,400)}store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
+back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();if(inHost&&hostBack&&hostBack())return;const leave=()=>{if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leave,400)}store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
   if(atMenu)return leave();
   ask(inHost?'ترجع للبداية؟':'تطلع من الغرفة؟',leave)};
 let atMenu=false;
+/* زر أو سحبة الرجوع في الجوال: ترجع خطوة داخل اللعبة وآخرها شاشة البداية */
+const atStart=()=>!!app.querySelector('.title');
+const guard=()=>{if(!atStart()&&!history.state?.g)history.pushState({g:1},'')};
+addEventListener('click',()=>setTimeout(guard),true);
+addEventListener('popstate',()=>{
+  if(atStart())return;
+  history.pushState({g:1},'');
+  const open=document.getElementById('dd')||document.getElementById('pop');
+  if(open)return open.remove();
+  const prev=document.getElementById('prev');
+  if(inHost&&back.hidden){if(prev&&prev.offsetParent)return prev.click();return ask('توقف وترجع؟',()=>back.onclick())}
+  back.onclick();
+});
 if(location.protocol!=='https:'||!window.Peer){
   app.innerHTML='<h1>اللعبة ما تشتغل من الملف</h1><p>لا تفتح index.html من الواتساب. ارفعه على استضافة، وافتح الرابط اللي يبدأ بـ https في قوقل كروم، وتأكد إن الإنترنت شغال</p>';
 }
