@@ -185,7 +185,17 @@ body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
 .ribbon{margin-top:-18px}
 #app .qbox{max-width:640px;margin:8px auto 14px;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:3px solid #ffe29a;outline:2px solid #ffe29a66;outline-offset:4px;background:linear-gradient(#7a2b2b,#4a1414);color:#fff4d0;font-size:clamp(24px,6.5vw,40px);line-height:1.5;box-shadow:var(--sh)}
 .gain{direction:ltr;display:block;margin:4px 0;padding:2px 10px;border-radius:12px;border:2px solid #ffe29a;background:linear-gradient(#2fa56f,#1d7049);color:#fff;font-style:normal;font-weight:800;font-size:18px;box-shadow:var(--sh);animation:gain .6s ease-out}
-.pl .sc{font-size:26px;font-weight:800;color:#ffe29a}
+#sb{position:fixed;inset:0;z-index:8;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}
+#sb>div{width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;background:linear-gradient(#563418,#3a2210);border:4px solid #c99a3b;border-radius:22px;padding:16px;box-shadow:var(--sh)}
+#sb h2{margin:0 0 12px;font-size:30px}
+.sr{display:flex;align-items:center;gap:10px;margin:12px 0}
+.sm{flex:1;min-width:0}
+.sn{display:flex;align-items:center;gap:8px;font-size:20px}
+.sn b{flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sn .gain{margin:0;font-size:16px}
+.sn .sc{font-size:26px;font-weight:800;color:#ffe29a;min-width:2ch}
+.bar{height:20px;margin-top:6px;border-radius:12px;background:#0006;border:2px solid #c99a3b;overflow:hidden;direction:rtl}
+.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(#ffe29a,#d9a63c);transition:width 1s .6s ease-out}
 @keyframes gain{from{transform:scale(2.2);opacity:0}}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
@@ -632,6 +642,19 @@ function countUp(){
     requestAnimationFrame(step);
   });
 }
+let boardTimer;
+function hideBoard(){clearTimeout(boardTimer);document.getElementById('sb')?.remove()}
+function showBoard(){
+  hideBoard();
+  boardTimer=setTimeout(()=>{
+    const src=document.getElementById('board');if(!src)return;
+    const d=document.createElement('div');d.id='sb';d.setAttribute('role','dialog');
+    d.innerHTML=`<div><h2>النقاط</h2>${src.innerHTML}<button>تمام</button></div>`;
+    d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);
+    countUp();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>d.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')));
+  },2000);
+}
 function picker(el,change,input='',init){
   let me;try{me=JSON.parse(localStorage.getItem('av'))}catch(e){}
   me=clean(init||me);myAv=me;
@@ -657,7 +680,8 @@ function view(m,tx,home){
     document.getElementById('ed').onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v});view({...m,n:v,a,ps:m.ps.map(q=>q[0]===m.n?[v,a,q[2]]:q)},tx,home)})};
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   }
-  if(m.t==='res'){app.innerHTML=m.h;countUp()}
+  if(m.t!=='pause')hideBoard();
+  if(m.t==='res'){app.innerHTML=m.h;showBoard()}
   const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
     app.innerHTML='<div class="qv">'+q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button></div>';
@@ -751,7 +775,7 @@ function host(phones,saved){
       return;
     }
     if(editing)return;
-    keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
+    hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
@@ -814,7 +838,7 @@ function host(phones,saved){
   }
   hostBack=()=>{if(editing){editing=false;lobby();return true}return toLobby()};
   function clock(s,done){clearInterval(timer);left=s;total=s;ring(s,s);timer=setInterval(()=>{if(paused)return;left--;if(left<=0)done()},1000)}
-  const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}${phase==='reveal'&&P[n].gain?`<em class="gain">+${P[n].gain}</em><span class="sc" data-from="${P[n].score-P[n].gain}" data-to="${P[n].score}">${P[n].score}</span>`:`<span>${P[n].score}</span>`}`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
+  const boxes=()=>'<div class="row">'+names().sort((a,b)=>P[b].score-P[a].score).map((n,k,all)=>box(n,P[n].av,phase==='lobby'?'':`${phase==='reveal'||phase==='end'?`<small>${k===0?'🥇 الأول':k===all.length-1?'الأخير':k+1}</small>`:''}<span>${P[n].score}</span>`,P[n].wins,(phase==='write'&&!P[n].ans)||(phase==='vote'&&P[n].vote==null))).join('')+'</div>';
   const list=()=>names().map(n=>[n,P[n].av,n===mine||P[n].c.open?1:0]);
   function write(){phase='write';names().forEach(n=>{delete P[n].ans;delete P[n].vote});if(cfg.kind==='speed')return vote();left=total=cfg.qt;names().forEach(sync);clock(cfg.qt,cfg.kind==='type'?reveal:vote);draw()}
   function vote(){
@@ -856,8 +880,13 @@ function host(phones,saved){
     }
     if(phase==='write'||phase==='vote')h+=boxes();
     if(phase==='end')ring(0);pauseButton(null);
-    if(phase==='reveal')h=`<div class="qv">${h}</div>`;
-    app.innerHTML=h;countUp();
+    if(phase==='reveal'){
+      const top=Math.max(qs.length*({speed:2,type:20}[cfg.kind]||3),...names().map(n=>P[n].score)),pc=v=>Math.round(100*v/top);
+      h=`<div class="qv">${h}</div><div id="board" hidden>${names().sort((a,b)=>P[b].score-P[a].score).map(n=>{const g=P[n].gain||0,v=P[n].score;
+        return`<div class="sr">${av(P[n].av,48)}<div class="sm"><div class="sn"><b>${esc(n)}</b>${g?`<em class="gain">+${g}</em>`:''}<span class="sc" data-from="${v-g}" data-to="${v}">${v}</span></div><div class="bar"><i style="width:${pc(v-g)}%" data-w="${pc(v)}"></i></div></div></div>`}).join('')}</div>`;
+    }
+    app.innerHTML=h;
+    if(phase==='reveal')showBoard();else hideBoard();
     setTimeout(()=>fit(true));
     if(phones||phase==='end'){names().forEach(n=>n!==mine&&send(n,{t:'res',run:phase!=='end',h}));document.getElementById('mine').hidden=true}
     if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">▶️ تكملة</button><button id="fresh">🔄 من جديد</button>');
