@@ -31,10 +31,19 @@ section h2{margin:0 0 10px;font-size:22px;color:var(--hi)}
 .zoo span{background:linear-gradient(160deg,#2f9e62,#12482c)}
 .tile input:checked+span::after{content:"✔️ مختارة";display:block;font-size:16px}
 button:disabled{opacity:.5}
+#app .qv{padding-top:14vh}
+#app .qv h2{font-size:28px;line-height:1.5;margin:0 0 6px}
+#app .qv .quad{margin-top:32px}
+.quad,#app .ans{max-width:640px;margin:10px auto}
+#others .pl,#mine .pl,.game .pl{width:68px;padding:4px;border-radius:12px;font-size:14px}
+#others .pl svg,#mine .pl svg,.game .pl svg{width:36px;height:36px}
+#others{margin-top:12vh;gap:6px}
+#mine{margin-top:12vh}
+#others:not(:empty)+#mine{margin-top:0}
 .duo{display:flex;gap:10px}
 .quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quad button{margin:0;min-height:24vh;font-size:24px;overflow-wrap:anywhere}
-.ans .card{min-height:18vh;display:flex;flex-direction:column;justify-content:center}
+.quad button{margin:0;min-height:64px;padding:8px;font-size:20px;overflow-wrap:anywhere}
+.ans .card{min-height:64px;display:flex;flex-direction:column;justify-content:center}
 #mine[hidden]{display:none}
 .podium{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .place{display:flex;flex-direction:column;align-items:center;border-radius:16px;padding:10px;color:#2b1055}
@@ -53,7 +62,7 @@ button:disabled{opacity:.5}
 #back{grid-column:1;justify-self:start}
 .mid{grid-column:2;display:flex;align-items:center;gap:10px;font-size:22px}
 .pl.dim{opacity:.4}
-#bar #ring{margin:0;width:48px;height:48px;position:static}
+#bar #ring{margin:0;width:40px;height:40px;position:static}
 #pz{grid-column:3;justify-self:end}
 #bar [hidden]{display:none}
 .ans{display:grid;grid-template-columns:repeat(2,1fr);gap:0 10px}
@@ -80,8 +89,8 @@ details .row{margin-top:10px}
 </style>
 </head>
 <body>
-<header id="bar"><button id="back" hidden>رجوع</button><div class="mid"><div id="ring" hidden></div><b id="cnt"></b></div><button id="pz" hidden aria-label="إيقاف">⏸️</button></header><div id="ov" hidden><h1>⏸️ اللعبة موقفة</h1><button id="res">▶️ أكمل اللعب</button><button id="ovb">↩️ رجوع لشاشة الباركود</button></div><div id="mine"></div>
-<main id="app"></main><div id="others" class="row"></div>
+<header id="bar"><button id="back" hidden>رجوع</button><div class="mid"><div id="ring" hidden></div><b id="cnt"></b></div><button id="pz" hidden aria-label="إيقاف">⏸️</button></header><div id="ov" hidden><h1>⏸️ اللعبة موقفة</h1><button id="res">▶️ أكمل اللعب</button><button id="ovb">↩️ رجوع لشاشة الباركود</button></div>
+<main id="app"></main><div id="others" class="row"></div><div id="mine"></div>
 <script>
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -474,11 +483,11 @@ function view(m,tx,home){
   if(m.t==='res')app.innerHTML=m.h;
   const q=m.q?`<h2>${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
-    app.innerHTML=q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button>';
+    app.innerHTML='<div class="qv">'+q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button></div>';
     document.getElementById('s').onclick=()=>tx({t:'ans',v:document.getElementById('a').value});
   }
   if(m.t==='vote'){
-    app.innerHTML=(q||'<p>السؤال على الشاشة الكبيرة</p>')+'<div class="quad">'+m.o.map(o=>`<button data-k="${o[0]}">${esc(o[1])}</button>`).join('')+'</div>';
+    app.innerHTML='<div class="qv">'+(q||'<p>السؤال على الشاشة الكبيرة</p>')+'<div class="quad">'+m.o.map(o=>`<button data-k="${o[0]}">${esc(o[1])}</button>`).join('')+'</div></div>';
     app.querySelectorAll('button').forEach(b=>b.onclick=()=>tx({t:'vote',v:+b.dataset.k}));
   }
 }
@@ -486,7 +495,7 @@ function view(m,tx,home){
 /* ---------- الشاشة الرئيسية ---------- */
 function host(phones){
   let me,mine;
-  const Q=()=>phones?`${i+1}/${qs.length} • ${qs[i][0]}`:'';
+  const Q=()=>phones?qs[i][0]:'';
   const local={open:true,n:'',send:m=>{document.getElementById('mine').innerHTML=box(mine,P[mine].av);view(m,x=>receive(local,x),toLobby)}};
   const code=String(Math.floor(1000+Math.random()*9000));
   const P={};let phase='lobby',qs=[],i=0,opts=[],left=0,total=1,timer,paused=false;
@@ -617,7 +626,7 @@ function host(phones){
   }
   function draw(){status();
     if(phones&&(phase==='write'||phase==='vote'))return;
-    let h=phase==='end'?'':`<p><b>الجولة ${i+1}/${qs.length}</b></p><h1>${esc(qs[i][0])}</h1>`;
+    let h=phase==='end'?'':`${phase==='reveal'?`<p><b>الجولة ${i+1}/${qs.length}</b></p>`:''}<h1>${esc(qs[i][0])}</h1>`;
     if(phase==='write')h+=`<p>${cfg.kind==='type'?'اكتبوا الجواب الصحيح، الأسرع ياخذ أكثر':'اكتبوا جواب يخدع الباقين'}</p><p>جاوب ${names().filter(n=>P[n].ans).length} من ${on().length}</p>`;
     if(phase==='vote')h+='<div class="ans">'+opts.map(o=>`<div class="card">${esc(o.text)}</div>`).join('')+'</div>'+`<p>اختاروا الصح من جوالاتكم، الأسرع ياخذ أكثر</p>`;
     if(phase==='end')h='<h1>🏆 النتيجة النهائية</h1>'+podium();
