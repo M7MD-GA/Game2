@@ -171,12 +171,24 @@ body:has(#mk) .grid img{width:100%;height:100%;object-fit:contain;display:block}
 #app .qv .card:has(.pins span){padding-top:30px}
 #app .qv .card.ok{border-color:#ffe29a;color:#fff}
 .pins span{overflow:hidden}
+#ttl{display:none;margin:0;font-size:clamp(20px,6.2vw,34px);white-space:nowrap;text-shadow:0 3px 0 #7a5418}
+body:has(.plist,#mk) #ttl{display:block}
+/* one drop shadow for everything, like the back button */
+:root{--sh:0 4px 0 #7a5418,0 7px 12px #0007}
+button,input,textarea,select,details,.plist,.set,.foot,.stage,body:has(#mk) .grid,#app .card,.pl,.opt span,#app .qv .card,#qr,#pop div,#dd>div,.ribbon,.maker,section{box-shadow:var(--sh)}
+body:has(#mk) .grid button,.seat .ph img,#app .add .ph{box-shadow:var(--sh)}
+body:has(#mk) .grid button.sel{box-shadow:0 0 0 4px var(--ok),var(--sh)}
+.opt input:checked+span{box-shadow:0 0 0 2px var(--hi),var(--sh)}
+#app .seat,#app .mb,#dd button{box-shadow:none}
+.mb img{filter:drop-shadow(0 4px 0 #7a5418) drop-shadow(0 6px 8px #0007)}
+.plist,.set,details{margin-bottom:14px}
+.ribbon{margin-top:-18px}
 #pop{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop div{background:var(--card);color:var(--ink);border:4px solid #c99a3b;border-radius:20px;padding:20px;max-width:320px;width:100%;font-size:24px;font-weight:700}
 </style>
 </head>
 <body>
-<header id="bar"><button id="back" hidden>رجوع</button><div class="mid"><div id="ring" hidden></div><b id="cnt"></b></div><button id="pz" hidden aria-label="إيقاف"><s></s><s></s></button></header><div id="ov" hidden><h1>⏸️ اللعبة موقفة</h1><button id="res">▶️ أكمل اللعب</button><button id="ovb">↩️ رجوع لشاشة الباركود</button></div>
+<header id="bar"><button id="back" hidden>رجوع</button><div class="mid"><h1 id="ttl">مسابقة أهل البيت</h1><div id="ring" hidden></div><b id="cnt"></b></div><button id="pz" hidden aria-label="إيقاف"><s></s><s></s></button></header><div id="ov" hidden><h1>⏸️ اللعبة موقفة</h1><button id="res">▶️ أكمل اللعب</button><button id="ovb">↩️ رجوع لشاشة الباركود</button></div>
 <main id="app"></main><div id="others" class="row"></div><div id="mine"></div>
 <script>
 const app=document.getElementById('app');
@@ -730,7 +742,7 @@ function host(phones,saved){
     if(editing)return;
     keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';back.hidden=cfg.step===2;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     const old=document.getElementById('own')?.value??own;
-    app.innerHTML=`<h1>${phones?'📱👥':'📺👥'} مسابقة أهل البيت</h1><p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
+    app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>الباركود والمشاركة</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">📤 مشاركة الرابط</button><div class="big">${code}</div></details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
     <div class="set s1"><div><b>عدد اللاعبين المطلوب</b></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
