@@ -1111,10 +1111,10 @@ function menu(){
   document.getElementById('h').onclick=()=>{atMenu=false;back.hidden=false;
     if(Math.min(screen.width,screen.height)>=600){inHost=true;host(false)}else enterCode()};
   document.getElementById('h2').onclick=()=>{atMenu=false;inHost=true;back.hidden=false;host(true)};
-  document.getElementById('p').onclick=()=>{atMenu=false;back.hidden=false;enterCode()};
+  document.getElementById('p').onclick=()=>{atMenu=false;back.hidden=false;enterCode(true)};
 }
-function enterCode(){
-  app.className='';app.innerHTML=`<div class="pair enter"><h2>اكتب الرقم اللي على الشاشة</h2><div class="otp">${'<span></span>'.repeat(6)}<input id="rc" inputmode="numeric" autocomplete="off" aria-label="الرقم"></div><button id="rn">دخول</button></div>`;
+function enterCode(any){
+  app.className='';app.innerHTML=`<div class="pair enter"><h2>${any?'اكتب رقم الغرفة':'اكتب الرقم اللي على الشاشة'}</h2>${any?'<p>تلقاه على الشاشة الكبيرة أو في جوال صاحب الغرفة</p>':''}<div class="otp">${'<span></span>'.repeat(6)}<input id="rc" inputmode="numeric" autocomplete="off" aria-label="الرقم"></div><button id="rn">دخول</button></div>`;
   const i=document.getElementById('rc'),box=app.querySelectorAll('.otp span');
   const show=()=>{i.value=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,6);box.forEach((b,k)=>{b.textContent=i.value[k]||'';b.className=k===Math.min(i.value.length,5)?'cur':''})};
   i.oninput=show;i.onkeydown=e=>{if(e.key==='Enter')document.getElementById('rn').click()};show();i.focus();
