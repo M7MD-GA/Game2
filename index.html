@@ -2024,7 +2024,7 @@ const fbq=v=>{try{if(v)localStorage.setItem('fbq',JSON.stringify(v));return JSON
 let flushing=false;
 async function flushFb(){
   if(flushing)return;flushing=true;
-  try{let q;while((q=fbq()).length){await fetch(FB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({msg:q[0]})});fbq(fbq().slice(1))}}catch(e){}
+  try{let q;while((q=fbq()).length){const r=await(await fetch(FB_URL,{method:'POST',body:JSON.stringify({msg:q[0]})})).text();if(r.trim()!=='ok')break;fbq(fbq().slice(1))}}catch(e){}
   flushing=false;
 }
 const saveFb=x=>{fbq(fbq().concat({...x,at:new Date().toLocaleString('ar')}).slice(-100));flushFb()};
@@ -2051,7 +2051,7 @@ async function showInbox(clear){
   if(!fbKey())return askKey();
   const w=sheet('<p>جاري التحميل...</p>');
   let raw;try{raw=await(await fetch(FB_URL,{method:'POST',body:JSON.stringify({key:fbKey(),clear:!!clear})})).text()}
-  catch(e){if(w.isConnected)fbFail('ما قدرت أوصل للصندوق، تأكد من النت');return}
+  catch(e){if(w.isConnected)fbFail('ما قدرت أوصل للصندوق، تأكد من النت ومن نشر السكربت');return}
   if(!w.isConnected)return;
   let l;try{l=JSON.parse(raw).map(x=>{try{return JSON.parse(x)}catch(e){return{text:x}}})}catch(e){l=null}
   if(!Array.isArray(l)){const bad=raw.trim()==='ok';if(bad){fbKey('');setDev(false)}return bad?askKey('كلمة السر غلط'):void fbFail('الصندوق ما رد صح، تأكد من نشر السكربت')}
