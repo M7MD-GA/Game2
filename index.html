@@ -1223,7 +1223,7 @@ root.querySelectorAll('.grp').forEach(g=>{
 filterCats(root)};
 const panel=(list,need,me)=>`<div class="plist"><div class="ribbon">اللاعبون</div><div class="pcnt" dir="ltr">${String(list.length).padStart(2,'0')} / ${String(need).padStart(2,'0')}</div><div class="seats">${list.map(([n,a,on])=>{const mine=n===me;return`<${mine?'button id="ed" aria-label="عدّل الشخصية والاسم"':'div'} class="seat${on?'':' dim'}"><span class="ph">${av(a,76)}${mine?`<i class="pen"><img src="${PEN}" alt=""></i>`:''}</span><b>${esc(n)}</b></${mine?'button':'div'}>`}).join('')}${'<button class="seat add" aria-label="ادعُ لاعب"><span class="ph">+</span><b>ننتظر</b></button>'.repeat(Math.max(0,need-list.length))}</div></div>`;
 function invite(link){
-  if(navigator.share)navigator.share({title:'مسابقة أهل البيت',url:link}).catch(()=>{});
+  if(window.TrickApp)TrickApp.share(link);else if(navigator.share)navigator.share({title:'مسابقة أهل البيت',url:link}).catch(()=>{});
   else navigator.clipboard.writeText(link).then(()=>warn('انتسخ رابط الدعوة ✔️')).catch(()=>warn('ما قدرت أنسخ الرابط'));
 }
 function ask(t,yes){
@@ -1723,7 +1723,7 @@ function start(){
   document.getElementById('soon').onclick=()=>warn('قريباً إن شاء الله');
   // زر ملء الشاشة: يخفي شريط المتصفح إذا ما انفتحت اللعبة كتطبيق
   const root=document.documentElement;
-  if(root.requestFullscreen&&!document.fullscreenElement&&!matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches){
+  if(!window.TrickApp&&root.requestFullscreen&&!document.fullscreenElement&&!matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches){
     const f=document.createElement('button');f.id='full';f.textContent='⛶ ملء الشاشة';
     f.onclick=()=>root.requestFullscreen().then(()=>f.remove()).catch(()=>warn('جهازك ما يدعم ملء الشاشة'));
     app.querySelector('.home').appendChild(f);
@@ -1747,7 +1747,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 // في الجوال: أول ضغطة تخفي شريط المتصفح (وإذا طلع من ملء الشاشة ترجعه الضغطة الجاية)
 addEventListener('click',e=>{
   const r=document.documentElement;
-  if(!r.requestFullscreen||document.fullscreenElement||!matchMedia('(pointer:coarse)').matches)return;
+  if(window.TrickApp||!r.requestFullscreen||document.fullscreenElement||!matchMedia('(pointer:coarse)').matches)return;
   if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||e.target.closest('input,textarea'))return;
   r.requestFullscreen({navigationUI:'hide'}).then(()=>document.getElementById('full')?.remove()).catch(()=>{});
 },true);
