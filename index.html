@@ -1749,7 +1749,7 @@ function host(phones,saved){
     if(phase==='end')h='<h1>🏆 النتيجة النهائية</h1>'+podium();
     if(phase==='reveal'){
       const cat=cfg.kind==='secret'?null:catOf(qs[i][0]),ri=opts.findIndex(o=>norm(o.text)===norm(qs[i][1]));
-      h+=`<div class="tab">الإجابة هي</div><div class="card ok answer"><b>${esc(qs[i][1])}</b>${cat&&IMG[cat]?`<img data-cat="${cat}" alt="">`:''}<div class="pins">${names().filter(n=>ri>=0&&P[n].vote===ri).map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`;
+      h+=`<div class="tab">الإجابة هي</div><div class="card ok answer"><b>${esc(qs[i][1])}</b><div class="pins">${names().filter(n=>ri>=0&&P[n].vote===ri).map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`;
       h+='<div class="ans">'+opts.map((o,k)=>{if(k===ri||(!names().some(n=>P[n].vote===k)&&!o.by.length))return'';const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k).sort((a,b)=>cfg.kind==='speed'?P[a].at-P[b].at:P[b].left-P[a].left);
         return`<div class="card ${good?'ok':''}">${esc(o.text)}${!good&&cfg.kind==='bluff'?`<br><small>خدعة: ${o.by.map(esc).join('، ')||'🤖 الكمبيوتر'}</small>`:''}<div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('')+'</div>';
     }
