@@ -524,6 +524,14 @@ body:has(#sb) #tools,body:has(.title) #kickb{display:none}
 #pop.sheet .fbi{display:flex;flex-direction:column;gap:2px;text-align:right;margin-top:6px}
 #pop.sheet input{box-sizing:border-box;width:100%;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid #c99a3b;margin-bottom:8px}
 #pop.sheet .err{color:#a32020;font-size:17px;margin:6px 0 0}
+#menub{display:none;position:fixed;top:10px;right:10px;z-index:40;width:48px;height:44px;min-height:0;margin:0;padding:0;border-radius:12px;background:#4a2c14;border:2px solid #eec45a;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#menub s{display:block;width:22px;height:3px;border-radius:2px;background:#eec45a;text-decoration:none}
+body:has(#app .title) #menub{display:flex}
+body:has(#app .title) #tools{display:none}
+#pop.sheet .how{text-align:right;font-size:17px;font-weight:400;line-height:1.7}
+#pop.sheet .how h3{margin:12px 0 2px;font-size:19px;color:#7a2b2b}
+#pop.sheet .lead{font-size:16px;font-weight:400;margin:4px 0 8px}
+#pop.sheet .fbi b{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -2036,6 +2044,33 @@ function showKick(ps,kick){
   const d=sheet(`<p>طرد لاعب</p>${ps.length?ps.map((n,k)=>`<button type="button" data-k="${k}">🚪 ${esc(n)}</button>`).join(''):'<p class="dim">ما فيه لاعبين تقدر تطردهم</p>'}`);
   d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}kick(ps[+b.dataset.k]);d.remove()});
 }
+/* قائمة الصفحة الأولى ☰ */
+function showMenu(){
+  const d=sheet(`<p>القائمة</p><button type="button" data-how>📖 شرح اللعبة</button><button type="button" data-con>✉️ تواصل معنا</button><button type="button" data-join>🤝 انضم لفريقنا</button>${isDev()?'<button type="button" data-in>📥 صندوق الاقتراحات</button>':''}`);
+  d.querySelector('[data-how]').onclick=showHow;
+  d.querySelector('[data-con]').onclick=()=>showReach('تواصل معنا','عندك سؤال أو فكرة؟ اكتب لنا','اكتب رسالتك');
+  d.querySelector('[data-join]').onclick=()=>showReach('انضم لفريقنا','تبغى تساعدنا في الأسئلة أو التصميم؟','وش تقدر تساعد فيه؟');
+  const i=d.querySelector('[data-in]');if(i)i.onclick=()=>showInbox();
+}
+function showHow(){
+  const d=sheet(`<p>📖 شرح اللعبة</p><div class="how">
+<h3>كيف تبدأ</h3>اضغط «لعبة جديدة»، واختر شخصيتك واسمك، وبعدين اللعبة والفئات.<br><b>على الشاشة:</b> الأسئلة تطلع على الشاشة الكبيرة، وكل واحد يدخل من جواله بالرقم أو الباركود.<br><b>بالجوالات:</b> كل واحد يلعب من جواله.
+<h3>خدعة</h3>اكتب جواب غلط يقنع الباقين، وبعدين اختر الصح. تاخذ نقاط إذا عرفت الصح، ونقطة عن كل واحد ينخدع بجوابك.
+<h3>اختر أسرع</h3>اختر الجواب الصح قبل غيرك. كل ما كنت أسرع نقاطك أكثر.
+<h3>اكتب أسرع</h3>اكتب الجواب الصح بنفسك. الأسرع ياخذ أكثر.
+<h3>كلمة السر</h3>تطلع التلميحات واحد ورا الثاني. إذا عرفت الجواب بدري تاخذ أكثر.
+<h3>دورك</h3>إذا اخترت أكثر من فئة (غير كلمة السر)، كل جولة واحد يختار الفئة.
+<h3>الفوز</h3>صاحب أعلى نقاط بعد آخر جولة، أو أول واحد يوصل للنقاط المطلوبة.</div>`);
+}
+function showReach(title,lead,ph){
+  const d=sheet(`<p>${title}</p><p class="lead">${lead}</p><input data-n maxlength="30" placeholder="اسمك (لازم)"><input data-c maxlength="60" placeholder="رقم الواتساب أو الإيميل (لازم)"><textarea maxlength="300" rows="4" placeholder="${ph}"></textarea><p class="lead">ما يشوفها إلا مطوّر اللعبة</p><p data-e class="err" hidden></p><button type="button" data-s>أرسل</button>`);
+  const name=d.querySelector('[data-n]'),err=d.querySelector('[data-e]');
+  try{name.value=localStorage.getItem('fbn')||''}catch(e){}
+  d.querySelector('[data-s]').onclick=()=>{const n=name.value.trim(),c=d.querySelector('[data-c]').value.trim(),v=d.querySelector('textarea').value.trim();
+    if(!n||!c||!v){err.textContent=!n?'اكتب اسمك أول':!c?'اكتب طريقة نتواصل معك':'اكتب رسالتك';err.hidden=false;return}
+    try{localStorage.setItem('fbn',n)}catch(e){}
+    saveFb({n,text:`[${title}] ${v}\nالتواصل: ${c}`,q:''});d.remove();sheet('<p>وصل، شكراً ✔️</p>')};
+}
 function showFb(){
   const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><input data-n maxlength="30" placeholder="اسمك (لازم)" autocomplete="off"><textarea maxlength="300" rows="4" placeholder="اكتب اقتراحك أو شكواك"></textarea><p data-e class="err" hidden></p><button type="button" data-s>أرسل</button>${isDev()?'<button type="button" data-in>📥 صندوق الاقتراحات</button>':''}`);
   const name=d.querySelector('[data-n]'),err=d.querySelector('[data-e]');
@@ -2069,6 +2104,7 @@ async function showInbox(clear){
   d.querySelector('[data-c]').onclick=e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='انتسخ ✔️').catch(()=>e.target.textContent='ما قدرت أنسخ');
   const del=d.querySelector('[data-d]');del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='متأكد؟ اضغط مرة ثانية';return}showInbox(true)};
 }
+{const m=document.createElement('button');m.type='button';m.id='menub';m.setAttribute('aria-label','القائمة');m.innerHTML='<s></s><s></s><s></s>';m.onclick=showMenu;document.body.appendChild(m);}
 {const t=document.createElement('div');t.id='tools';
   t.innerHTML='<button type="button" id="fbb" aria-label="اقتراح أو شكوى">💬</button><button type="button" id="kickb" aria-label="طرد لاعب" hidden>🚪</button>';
   document.body.appendChild(t);
