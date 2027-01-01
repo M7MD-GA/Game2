@@ -263,7 +263,9 @@ main:has(.ans),main:has(.quad){max-width:1200px}
 #app .home .hot:disabled{background:#0009;opacity:1}
 #app .seat .ph i.pen{width:28px;height:28px;padding:0;border:0;background:none;box-shadow:none}
 .seat .ph i.pen img{box-shadow:none!important;border:0!important;padding:0!important;display:block;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 3px 3px #0008)}
-.grid{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html:has(#mk),body:has(#mk){overflow:hidden;overscroll-behavior:none}
+#mk,#mk *{touch-action:pan-y}
+#mk{overflow:hidden;user-select:none;-webkit-user-select:none}
 .grid img{-webkit-user-drag:none;pointer-events:none}
 /* صاحب الغرفة بالجوالات: رأس كل صندوق بلون وداخله بلون، والسهم يقفله */
 #app.all #prev{display:none}
@@ -763,12 +765,15 @@ function picker(el,change,input='',init,taken=[]){
   const grid=el.querySelector('.grid'),tabs=el.querySelectorAll('[data-t]'),tab=n=>{cur=n;tabs.forEach(b=>b.className=+b.dataset.t===n?'sel':'');el.querySelectorAll('[data-i]').forEach(b=>b.hidden=Math.floor(b.dataset.i/25)!==n)};
   tabs.forEach(b=>b.onclick=()=>tab(+b.dataset.t));
   // سحب يمين ويسار بين الأقسام (الترتيب من اليمين: السحب لليمين يجيب اللي بعده)
-  grid.onpointerdown=e=>from=[e.clientX,e.clientY];
-  grid.onpointercancel=()=>from=null;
-  grid.onpointerup=e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];from=null;
+  // السحب من أي مكان في شاشة الاختيار، والشبكة تمشي مع الإصبع والصفحة ثابتة
+  const back0=()=>{from=null;grid.style.transform=''};
+  el.onpointerdown=e=>from=e.target.tagName==='INPUT'?null:[e.clientX,e.clientY];
+  el.onpointermove=e=>{if(!from)return;const dx=e.clientX-from[0];if(Math.abs(dx)>Math.abs(e.clientY-from[1]))grid.style.transform=`translateX(${dx*.5}px)`};
+  el.onpointercancel=el.onpointerleave=back0;
+  el.onpointerup=e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];back0();
     if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;
     const d=dx>0?1:-1;tab((cur+d+tabs.length)%tabs.length);
-    grid.animate?.([{transform:`translateX(${-d*45}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})};
+    grid.animate?.([{transform:`translateX(${-d*90}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})};
   mark();tab(Math.floor(me[0]/25));return me;
 }
 function view(m,tx,home){
