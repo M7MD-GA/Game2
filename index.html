@@ -389,14 +389,20 @@ body:has(#app.step1,#app.step2) main{max-width:1400px;width:96vw}
 #app.step2.remote>p:first-child,#app.step2.remote>.remnote{grid-row:1;font-size:2.4vh;align-self:center}
 #app.step2.remote>p:first-child{grid-column:1;justify-self:end}
 #app.step2.remote>.remnote{grid-column:2;justify-self:start}
-#app.step2.remote #qr img,#app.step2.remote #qr canvas{width:min(46vh,34vw)!important;height:min(46vh,34vw)!important}
-#app.step2.remote .digits{font-size:min(9vh,5.5vw)}
+#app.step2.remote>details.s2{background:#f8ecc9;border:3px solid #c99a3b;border-radius:18px;box-shadow:var(--sh);color:#3b220d;text-shadow:none;padding:1.5vh 1vw}
+#app.step2.remote details.s2 p{color:#3b220d;font-size:3vh;font-weight:700;margin:0}
+#app.step2.remote #qr{margin:2vh auto;border:3px solid #c99a3b}
+#app.step2.remote #qr img,#app.step2.remote #qr canvas{width:min(45vh,32vw)!important;height:min(45vh,32vw)!important}
+#app.step2.remote .digits{font-size:min(7.5vh,4.2vw);gap:1vw}
+#app.step2.remote .ribbon,#app.step2.remote .pcnt{font-size:3.4vh}
+#app.step2.remote .plist{background:#f8ecc9;border-width:3px;overflow:hidden}
+#app.step2.remote .pcnt{background:#4a2f18}
+#app.step2.remote .seats{align-self:center;width:100%;max-width:calc(4 * min(15vh,8.5vw) + 7vw);gap:2vh 1.5vw;padding:1.5vh 0}
+#app.step2.remote .seat{width:min(15vh,8.5vw);font-size:2.6vh}
+#app.step2.remote .seat .ph{width:min(13.5vh,7.6vw);height:min(13.5vh,7.6vw);font-size:5vh}
+#app.step2.remote .info{padding:1.2vh 1vw}
+#app.step2.remote .info small,#app.step2.remote .info span{font-size:2.2vh}
 }
-#app .onscreen{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 18px;padding:18px 12px;border-radius:20px;border:3px solid #ffe29a;background:linear-gradient(#7a2b2b,#4a1414);color:#fff4d0;box-shadow:var(--sh)}
-#app .onscreen i{width:58px;height:38px;border:4px solid #ffe29a;border-radius:8px;position:relative;margin-bottom:12px}
-#app .onscreen i::after{content:'';position:absolute;left:50%;bottom:-12px;width:28px;height:4px;margin-left:-14px;border-radius:2px;background:#ffe29a}
-#app .onscreen b{font-size:clamp(20px,6vw,28px);text-align:center}
-#app .onscreen small{font-size:16px;opacity:.8}
 </style>
 </head>
 <body>
