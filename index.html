@@ -1596,13 +1596,13 @@ function host(phones,saved){
   }
   function status(){
     const run=phase==='write'||phase==='vote';
-    const c=run?names().filter(n=>P[n].c.open&&(phase==='write'?P[n].ans:P[n].vote!=null)).length+'/'+on().length:'';
+    const c=run?names().filter(n=>P[n].c.open&&(phase==='write'?P[n].ans:P[n].vote!=null)).length+'/'+on().length:phase==='reveal'?(cfg.end==='points'?String(i+1):`${i+1}/${qs.length}`):'';
     document.getElementById('cnt').textContent=c;
     if(phones){const m={t:'st',c,h:run?boxes():''};names().forEach(n=>send(n,m))}
   }
   function draw(){status();keep();
     if(phones&&(phase==='write'||phase==='vote'))return;
-    let h=phase==='end'?'':`${phase==='reveal'?`<p><b>${cfg.end==='points'?`الجولة ${i+1} • الفوز عند ${cfg.target} نقطة`:`الجولة ${i+1}/${qs.length}`}</b></p>`:''}<h1 class="qbox${phase==='vote'?' solo':''}">${esc(qs[i][0])}</h1>`;
+    let h=phase==='end'?'':`<h1 class="qbox${phase==='vote'?' solo':''}">${esc(qs[i][0])}</h1>`;
     if(phase==='write')h+=`<p class="hint">${cfg.kind==='type'?'اكتبوا الجواب في جوالاتكم<br><small>الأسرع ياخذ أكثر</small>':'اكتبوا في جوالاتكم<br><small>جواب يخدع الباقين</small>'}</p><p>جاوب ${names().filter(n=>P[n].ans).length} من ${on().length}</p>`;
     if(phase==='vote')h+=`<p class="hint">الخيارات في جوالاتكم<br><small>الأسرع ياخذ أكثر</small></p>`;
     if(phase==='end')h='<h1>🏆 النتيجة النهائية</h1>'+podium();
