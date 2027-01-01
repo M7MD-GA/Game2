@@ -2014,6 +2014,9 @@ let fitT;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(
 new MutationObserver(refit).observe(document.body,{childList:true,subtree:true});addEventListener('resize',refit);
 let leaveRoom=null;
 /* طرد لاعب + اقتراح أو شكوى */
+// صندوق الاقتراحات للمطوّر بس: يتفعّل في جهازه بفتح الرابط مرة وفيه ?dev
+try{if(/[?&]dev\b/.test(location.search))localStorage.setItem('dev','1')}catch(e){}
+const isDev=()=>{try{return localStorage.getItem('dev')==='1'}catch(e){return false}};
 const tool={fb:null,list:null,kick:null,ask:null,hide:null};
 const inbox=()=>{try{return JSON.parse(localStorage.getItem('fb'))||[]}catch(e){return[]}};
 const saveFb=x=>{try{localStorage.setItem('fb',JSON.stringify(inbox().concat({...x,at:new Date().toLocaleString('ar')}).slice(-300)))}catch(e){}};
@@ -2023,7 +2026,7 @@ function showKick(ps,kick){
   d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}kick(ps[+b.dataset.k]);d.remove()});
 }
 function showFb(){
-  const n=inbox().length;
+  const n=isDev()?inbox().length:0;
   const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><textarea maxlength="300" rows="4" placeholder="اكتب هنا"></textarea><button type="button" data-s>أرسل</button>${n?`<button type="button" data-in>📥 صندوق الاقتراحات (${n})</button>`:''}`);
   d.querySelector('[data-s]').onclick=()=>{const v=d.querySelector('textarea').value.trim();if(!v)return;
     if(tool.fb)tool.fb(v);else saveFb({n:'',text:v,q:''});d.remove();sheet('<p>وصل، شكراً ✔️</p>')};
