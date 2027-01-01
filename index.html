@@ -674,7 +674,12 @@ const CH=["data:image/webp;base64,UklGRsATAABXRUJQVlA4ILQTAABwXQCdASrIAMgAPok8mE
 const clean=a=>[Math.abs(parseInt(a&&a[0])||0)%CH.length];
 const av=(a,z=48)=>`<img alt="" src="${CH[a[0]]}" width="${z}" height="${z}" style="border-radius:22%;vertical-align:middle">`;
 const digits=c=>`<div class="digits">${[...String(c)].map(d=>`<span>${esc(d)}</span>`).join('')}</div>`;
-const okName=n=>/^[\u0621-\u0652 ]{2,14}$/.test(n.trim());
+const fold=t=>t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const NAMES=new Set(fold('محمد احمد محمود حامد حماد حمد حمدان حمود حميد علي عالي حسن حسين محسن حسان حسنين حيدر حيدرة جعفر صادق باقر كاظم رضا جواد هادي مهدي سجاد عباس قاسم اكبر مسلم عقيل طالب مرتضى مصطفى مجتبى امين مؤمن ياسين طه يس عبدالله عبدالرحمن عبدالرحيم عبدالعزيز عبدالكريم عبدالمجيد عبداللطيف عبدالاله عبدالمحسن عبدالهادي عبدالرزاق عبدالوهاب عبدالملك عبدالسلام عبدالجبار عبدالحميد عبدالخالق عبدالرؤوف عبدالصمد عبدالغني عبدالفتاح عبدالقادر عبدالمنعم عبدالناصر عبدالحسين عبدعلي عبدالزهراء عبدالنبي عبدالرضا عبدالامير ادم نوح ادريس ابراهيم اسماعيل اسحاق يعقوب يوسف ايوب يونس موسى هارون داود سليمان زكريا يحيى عيسى صالح هود شعيب لوط الياس دانيال سعد سعيد سعود مسعود اسعد ساعد سلمان سلطان سالم سليم سلامة خالد خلف خليفة خليل فهد فيصل فواز فوزي فايز فائز فارس فراس فرحان فرج فلاح فاضل فضل مفضل ناصر منصور نصر نصار ناصف نايف نواف نوفل نبيل نبيه نادر نجيب ناجي نزار نعمان نعيم نمر نور نورالدين ماجد مجيد امجد مجدي مازن مالك مبارك متعب مثنى مراد مروان مساعد مشاري مشعل مشعان مطر مطلق معاذ معتز معن مقداد مقبل ملهم منذر منير مهند مهنا ميثم ميسر مؤيد ماهر منتظر مسفر مفرح ممدوح منصف عادل عدنان عاصم عامر عمار عمر عمرو عمران عثمان عزيز عزام عصام عطية عطاالله عقاب علاء عماد عواد عوض عيد عايد عائد عارف عاطف عباد عبود عدي عذبي عرفان عزت عفيف عقل عكرمة عمير عنتر عون بدر بندر بشار بشير باسم باسل بسام بكر بلال براء برهان بهاء بادي براك بسيم تركي تامر تميم توفيق تيسير ثامر ثابت ثنيان جابر جاسم جلال جمال جميل جهاد جود جبر جراح جزاع جعيد جمعة جاسر حاتم حازم حافظ حبيب حذيفة حربي حسام حسني حكيم حليم حمزة حمزه حمادة حمدي حنيف حيان حارث حسيب خطاب خلدون خميس خيري خير خضر خزعل داوود دخيل ذياب ذيب ذاكر راشد رشيد رشاد رائد رايد ربيع رجب رزق رشدي رضوان رعد رفيق رمزي رمضان رياض ريان راكان رامي رامز راغب رائف رؤوف زايد زياد زيد زيدان زاهر زكي زهير زين زينالعابدين زامل سامي سامر ساهر ساري سراج سرور سطام سفيان سمير سهيل سهل سيف سند سنان سليل شادي شاكر شاهر شريف شعبان شفيق شكري شهاب شوقي شايع شبيب صابر صباح صبحي صخر صفوان صقر صلاح صهيب صديق صفاء ضاري ضياء ضرار طارق طاهر طلال طلحة طلعت طراد ظافر ظاهر غازي غالب غانم غسان غيث غريب قصي قيس كامل كرار كرم كريم كمال كنان كاسب لؤي ليث لبيب لطفي هاشم هاني هتان هشام هلال همام هيثم هايل هزاع وائل وسام وسيم وليد وجدي وحيد ودود وهب وليم ياسر يزن يزيد يعرب يمان فاطمة فاطمه زهراء الزهراء زينب خديجة رقية سكينة سكينه معصومة نرجس بتول البتول حوراء كوثر ام كلثوم مريم امنة امينة اسماء اسيا حليمة صفية سمية ميمونة جويرية حفصة عائشة سودة رملة ليلى رباب حميدة نجمة نورة نوره نورا نورهان نوال نجلاء نجاة نجاح ندى نادية نادين ناهد ناهدة نبيلة نسرين نسيبة نسمة نعيمة نهى نهال نهلة نوف نيرمين نيفين نايفة سارة ساره سلمى سلوى سماح سمر سميرة سميرا سناء سندس سهام سهى سهير سوسن سعاد سعدية سالمة سحر سديم سفانة رنا رنيم ريم ريما ريهام ريناد رغد رحاب رحمة رزان رشا رغداء رفيف رقيه رنده رهف روان روضة رولا رؤى ريتاج رانيا راوية راية دانة دانه دانية دعاء دلال دنيا ديما دينا درة امل امال امجاد امنية انوار انعام انتصار ايمان ايات اية اروى اريج اسراء اشواق اصالة افراح افنان الاء العنود عنود الجوهرة جوهرة انسام ايناس ابتسام ابتهال احلام اخلاص اثير بتلاء بدرية بشرى بشاير بسمة بلقيس بيان بنان تالا تالين تهاني تغريد تقوى تسنيم تماضر ثريا ثناء جنان جنى جواهر جودي جميلة جيهان جمانة جوري حنان حنين حصة حصه حسناء حلا حياة خلود خولة خلدية ذكرى زهرة زهور زينة زمزم شهد شوق شيخة شيخه شيماء شروق شذى شادن شيرين شمس صبا صبرية ضحى طيبة طيف عبير عبلة عذاري عفاف عهود عالية علياء عزيزة غادة غدير غرام غزل غلا غيداء فرح فريدة فدوى فجر فوزية فتحية فضة فيروز قمر كريمة كادي لمى لميس لينا لين لانا لبنى لطيفة لجين لمياء ليان منى منال منيرة مها مهرة مي ميار ميس ميساء ميادة ملاك ملك مروة مرام مشاعل مزنة مضاوي منار موضي موزة مياسة ماجدة هدى هند هبة هيا هيفاء هاجر هالة هناء هنادي هديل وفاء وعد وئام وجدان ورود ولاء وسن يارا ياسمين يسرى يمنى بو ابو بنت بن عبد الله الرحمن الدين البنين بنين الحسنين ابومحمد ابوعلي ابوحسن ابوحسين امعلي امحسن').split(' '));
+// الاسم لازم كلمات من قائمة الأسماء، ويقبل «ال» و«عبدال» و«ابو» ملصوقة
+const isName=w=>NAMES.has(w)||(/^(ال|ابو|بو|ام)/.test(w)&&NAMES.has(w.replace(/^(ال|ابو|بو|ام)/,'')))||(w.startsWith('عبدال')&&NAMES.has(w.slice(5)));
+const okName=n=>{const v=n.trim();if(!/^[\u0621-\u0652 ]{2,14}$/.test(v))return false;const w=fold(v).split(/ +/);
+  return w.every((x,i)=>isName(x)||(i>0&&w[i-1]==='عبد'&&isName(x.replace(/^ال/,''))))&&!/^(عبد|ابو|بو|ام|بن|بنت|الله|الدين|الرحمن)$/.test(w.join(' '))};
 const store=(k,v)=>{try{if(v===null)sessionStorage.removeItem(k);else if(v!==undefined){sessionStorage.setItem(k,JSON.stringify(v));if(k==='host'||k==='join')localStorage.setItem('last',JSON.stringify({k,v}))}return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
 let editing=false,myAv;
 
@@ -737,7 +742,7 @@ function editor(name,a,done,taken){
   app.className='';app.innerHTML='<div id="mk"></div><button id="ok">تم ✔️</button>';
   const sel=picker(document.getElementById('mk'),null,'<input id="en" maxlength="14" placeholder="اسمك بالعربي">',a,taken),en=document.getElementById('en');
   en.value=name;
-  document.getElementById('ok').onclick=()=>{const v=en.value.trim();if(!okName(v))return warn('لازم تكتب اسم عربي');done(v,sel.slice())};
+  document.getElementById('ok').onclick=()=>{const v=en.value.trim();if(!okName(v))return warn('لازم تكتب اسم عربي صحيح');done(v,sel.slice())};
 }
 function countUp(){
   document.querySelectorAll('.sc[data-to]').forEach(e=>{
@@ -965,7 +970,7 @@ function host(phones,saved){
       app.className='';app.innerHTML='<div id="mk"></div><button id="nxt">التالي</button>';
       const a=picker(document.getElementById('mk'),null,'<input id="hn" maxlength="14" placeholder="اسمك بالعربي">',undefined,taken());
       document.getElementById('nxt').onclick=()=>{const v=document.getElementById('hn').value.trim();
-        if(!okName(v)){warn('لازم تكتب اسم عربي');return}
+        if(!okName(v)){warn('لازم تكتب اسم عربي صحيح');return}
         mine=v;local.n=v;P[v]={score:0,c:local,av:a.slice()};lobby()};
       return;
     }
@@ -1118,7 +1123,7 @@ function player(code){
   const old=store('join');$('c').value=code||old?.room||'';if(code)$('c').hidden=true;
   let pid=store('pid');if(!pid)store('pid',pid=Math.random().toString(36).slice(2));
   $('j').onclick=()=>{
-    let name=$('n').value.trim();const room=$('c').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!okName(name)){warn('لازم تكتب اسم عربي');return}if(!room)return;back.hidden=true;store('join',{room,name,pid});
+    let name=$('n').value.trim();const room=$('c').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!okName(name)){warn('لازم تكتب اسم عربي صحيح');return}if(!room)return;back.hidden=true;store('join',{room,name,pid});
     app.innerHTML='<p>جاري الاتصال...</p>';
     let wait;
     const fail=e=>{clearTimeout(wait);app.innerHTML=`<p>ما قدرت أتصل بالغرفة ${esc(room)}. تأكد إن الشاشة الرئيسية مفتوحة والرمز نفسه</p><p dir="ltr">${esc(e&&e.type||'timeout')}</p><button onclick="location.reload()">حاول مرة ثانية</button>`};
