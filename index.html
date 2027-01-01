@@ -413,6 +413,9 @@ body:has(#app.step1,#app.step2) main{max-width:1400px;width:96vw}
 #app .onscreen i::after{content:'';position:absolute;left:50%;bottom:-12px;width:28px;height:4px;margin-left:-14px;border-radius:2px;background:#ffe29a}
 #app .onscreen b{font-size:clamp(20px,6vw,28px);text-align:center}
 #app .onscreen small{font-size:16px;opacity:.8}
+#app .foot .acts{display:flex;gap:10px}
+#app.step2>.foot{grid-row:4}
+#app .foot .acts button{flex:1;margin:0}
 </style>
 </head>
 <body>
@@ -1473,11 +1476,10 @@ function host(phones,saved){
     hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';if(phones)cfg.step=2;back.hidden=cfg.step===2&&!phones;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     
     app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>${phones?'المشاركة':'الباركود والمشاركة'}</summary>${phones?'<div id="qr"></div><p style="text-align:center">امسح الرمز للانضمام إلى الغرفة</p>':'<p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div>'}<button id="share">مشاركة الرابط</button>${phones?'':`<div class="big">${digits(code)}</div>`}</details>
-    <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
     <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>${phones?'':'⚙️ '}إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين</b><small>الحد الأقصى لعدد اللاعبين في الغرفة</small></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="set"><div><b>طريقة الفوز</b></div><select name="end">${[['rounds','الأعلى بعد الجولات'],['points','أول من يوصل النقاط']].map(([v,t])=>`<option value="${v}" ${cfg.end===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20,25,30,35,40,45,50,55,60]],['target','نقاط الفوز','اللي يوصلها أول يفوز',[10,20,30,50,75,100,150,200,300]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><input class="find" type="search" placeholder="🔎 ابحث عن فئة" aria-label="ابحث عن فئة" autocomplete="off"><p class="nofind" hidden>ما فيه فئة بهذا الاسم</p>${GROUPS.map(([name,l],k)=>`<div class="grp" data-g="${k}"><button type="button" class="ghead"><b>${name}</b><span class="gcnt" dir="ltr"></span><i>▲</i></button><div class="gbody"><button type="button" class="gall" aria-label="اختيار الكل">✔✔</button><div class="row">${tiles(l)}</div></div></div>`).join('')}<div id="desc" class="card"></div></details>
     
-    <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
+    <div class="foot"><b id="sum"></b><div class="acts"><button class="s2" id="prev">⬅️ الفئات والإعدادات</button><button id="go">ابدأ اللعبة</button></div></div>`;
     
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
     names().forEach(n=>n!==mine&&!(cfg.ctl==='phone'&&P[n].c===bossC)&&send(n,{t:'wait',h:last,code,link,n,a:P[n].av,ps:list(),need:cfg.need,info:info()}));
