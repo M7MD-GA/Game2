@@ -431,11 +431,23 @@ body:has(#app.step1,#app.step2) main{max-width:1400px;width:96vw}
 #app .mb b{flex:1;font-size:21px;text-align:center;white-space:nowrap;text-shadow:none}
 /* خلفية متحركة: نجوم تنساب وذرات ذهبية تطلع */
 body::before,body::after{content:'';position:fixed;z-index:-1;pointer-events:none;will-change:transform}
-body::before{inset:-160px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%23eec45a%27%20stroke-width%3D%271.5%27%3E%3Cpath%20d%3D%27M56%2056h48v48H56zM80%2046l34%2034-34%2034-34-34z%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2780%27%20r%3D%2710%27/%3E%3Cpath%20d%3D%27M0%200l14%2014M160%200l-14%2014M0%20160l14-14M160%20160l-14-14%27/%3E%3C/svg%3E") repeat;opacity:.11;animation:drift 22s linear infinite}
-body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba(255,226,154,0.9) 0 1.6px,transparent 4.800000000000001px),radial-gradient(circle at 190px 110px,rgba(255,226,154,0.7) 0 1.1px,transparent 3.3000000000000003px),radial-gradient(circle at 95px 230px,rgba(255,226,154,0.6) 0 2.2px,transparent 6.6000000000000005px),radial-gradient(circle at 260px 300px,rgba(255,226,154,0.8) 0 1.4px,transparent 4.199999999999999px),radial-gradient(circle at 150px 350px,rgba(255,226,154,0.6) 0 1px,transparent 3px);background-size:300px 400px;animation:rise 26s linear infinite}
+body::before{inset:-160px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%23eec45a%27%20stroke-width%3D%271.5%27%3E%3Cpath%20d%3D%27M56%2056h48v48H56zM80%2046l34%2034-34%2034-34-34z%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2780%27%20r%3D%2710%27/%3E%3Cpath%20d%3D%27M0%200l14%2014M160%200l-14%2014M0%20160l14-14M160%20160l-14-14%27/%3E%3C/svg%3E") repeat;opacity:.11;animation:drift 11s linear infinite}
+body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba(255,226,154,0.9) 0 1.6px,transparent 4.800000000000001px),radial-gradient(circle at 190px 110px,rgba(255,226,154,0.7) 0 1.1px,transparent 3.3000000000000003px),radial-gradient(circle at 95px 230px,rgba(255,226,154,0.6) 0 2.2px,transparent 6.6000000000000005px),radial-gradient(circle at 260px 300px,rgba(255,226,154,0.8) 0 1.4px,transparent 4.199999999999999px),radial-gradient(circle at 150px 350px,rgba(255,226,154,0.6) 0 1px,transparent 3px);background-size:300px 400px;animation:rise 13s linear infinite}
 @keyframes drift{to{transform:translate(160px,160px)}}
 @keyframes rise{to{transform:translateY(-400px)}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+/* شاشة البداية: نفس حركة الخلفية، والأزرار تلمع وتنضغط */
+.home{overflow:hidden;border-radius:16px}
+.home::after{content:'';position:absolute;inset:0 0 -400px;pointer-events:none;background:radial-gradient(circle at 30px 40px,rgba(255,226,154,0.9) 0 1.6px,transparent 4.800000000000001px),radial-gradient(circle at 190px 110px,rgba(255,226,154,0.7) 0 1.1px,transparent 3.3000000000000003px),radial-gradient(circle at 95px 230px,rgba(255,226,154,0.6) 0 2.2px,transparent 6.6000000000000005px),radial-gradient(circle at 260px 300px,rgba(255,226,154,0.8) 0 1.4px,transparent 4.199999999999999px),radial-gradient(circle at 150px 350px,rgba(255,226,154,0.6) 0 1px,transparent 3px);background-size:300px 400px;animation:rise 13s linear infinite}
+#app .home .hot{overflow:hidden;transition:transform .12s}
+#app .home .hot:not(:disabled){animation:glow 1.8s ease-in-out infinite}
+#app .home .hot:not(:disabled)::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,#fff6,transparent);transform:translateX(-120%);animation:shine 2.6s ease-in-out infinite}
+#app .home #soon:not(:disabled),#app .home #soon::after{animation-delay:.4s}
+#app .home #cont:not(:disabled),#app .home #cont::after{animation-delay:.8s}
+#app .home .hot:active:not(:disabled){transform:scale(.93);background:#fff4}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #ffe29a00}50%{box-shadow:0 0 14px 3px #ffe29acc,inset 0 0 12px #ffe29a88}}
+@keyframes shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){.home::after,#app .home .hot,#app .home .hot::after{animation:none!important}.home::after,#app .home .hot::after{display:none}}
 </style>
 </head>
 <body>
