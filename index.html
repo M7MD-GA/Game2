@@ -264,6 +264,7 @@ main:has(.ans),main:has(.quad){max-width:1200px}
 .home img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 8px 24px #000a}
 #app .home .hot{position:absolute;margin:0;padding:0;border:0;min-height:0;background:transparent;box-shadow:none;border-radius:16px}
 #app .home .hot:active{background:#fff3}
+#app .home #full{position:absolute;top:1.2%;left:50%;transform:translateX(-50%);width:auto;min-height:0;margin:0;padding:5px 14px;font-size:14px;white-space:nowrap;border-radius:20px;background:#000b;color:#f8ecc9;border:1px solid #eec45a;box-shadow:none}
 #new{left:10.5%;top:66%;width:35.5%;height:11.6%}
 #soon{left:54%;top:66%;width:37%;height:11.6%}
 #cont{left:9%;top:81.6%;width:82%;height:10.8%}
@@ -1203,6 +1204,13 @@ function start(){
   let last=null;try{last=JSON.parse(localStorage.getItem('last'))}catch(e){}
   app.innerHTML=`<div class="title"><div class="home"><img src="${HOME}" alt="مسابقة أهل البيت"><button class="hot" id="new" aria-label="لعبة جديدة"></button><button class="hot" id="soon" aria-label="قريباً"></button><button class="hot" id="cont" aria-label="تكملة اللعبة السابقة" ${last?'':'disabled'}></button></div></div>`;
   document.getElementById('soon').onclick=()=>warn('قريباً إن شاء الله');
+  // زر ملء الشاشة: يخفي شريط المتصفح إذا ما انفتحت اللعبة كتطبيق
+  const root=document.documentElement;
+  if(root.requestFullscreen&&!document.fullscreenElement&&!matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches){
+    const f=document.createElement('button');f.id='full';f.textContent='⛶ ملء الشاشة';
+    f.onclick=()=>root.requestFullscreen().then(()=>f.remove()).catch(()=>warn('جهازك ما يدعم ملء الشاشة'));
+    app.querySelector('.home').appendChild(f);
+  }
   document.getElementById('new').onclick=menu;
   document.getElementById('cont').onclick=()=>{
     back.hidden=false;
@@ -1210,6 +1218,7 @@ function start(){
     else{if(last.v.pid)store('pid',last.v.pid);store('join',last.v);player('')}
   };
 }
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
