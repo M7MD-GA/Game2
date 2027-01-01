@@ -265,16 +265,32 @@ main:has(.ans),main:has(.quad){max-width:1200px}
 .seat .ph i.pen img{box-shadow:none!important;border:0!important;padding:0!important;display:block;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 3px 3px #0008)}
 .grid{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .grid img{-webkit-user-drag:none;pointer-events:none}
-/* صاحب الغرفة بالجوالات: أقسام تنقفل، وعنوانها بلون غير محتواها */
+/* صاحب الغرفة بالجوالات: رأس كل صندوق بلون وداخله بلون، والسهم يقفله */
 #app.all #prev{display:none}
-#app.all details>summary,#app.all .ribbon{background:linear-gradient(#2fa56f,#1c7a4e);color:#fff;border:2px solid #eec45a;border-radius:12px;padding:10px;font-size:20px;font-weight:800;text-align:center;cursor:pointer}
+#app.all details,#app.all .plist{border:3px solid #c99a3b;border-radius:18px;background:#f8ecc9;color:#3b220d;padding:0}
+#app.all details{overflow:hidden}
+#app.all details>summary,#app.all .pcnt{position:relative;display:block;list-style:none;margin:0;padding:18px 56px;background:linear-gradient(#6b3f1e,#432611);color:#ffe29a;font-size:21px;font-weight:900;text-align:center;cursor:pointer}
+#app.all details>summary::-webkit-details-marker{display:none}
+#app.all details[open]>summary{border-bottom:4px solid #c99a3b}
 #app.all details>summary small{color:#fff4d0}
-#app.all details[open]>summary{margin-bottom:10px}
-#app.all .ribbon::before{content:'▼ ';font-size:.8em}
-#app.all .plist.shut .ribbon::before{content:'◀ '}
-#app.all .plist.shut>:not(.ribbon){display:none}
-#app.all .plist.shut{background:none;border-color:transparent;box-shadow:none}
-#app.all .plist.shut .ribbon{margin:0 auto}
+#app.all details>summary::after,#app.all .pcnt::after{content:'▼';position:absolute;left:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#2a1609;border:2px solid #c99a3b;color:#fff;font-size:15px}
+#app.all details[open]>summary::after,#app.all .plist:not(.shut) .pcnt::after{content:'▲'}
+#app.all details[open]{padding-bottom:12px}
+#app.all details>:not(summary):not(#qr){margin-left:12px;margin-right:12px}
+#app.all details>button{width:calc(100% - 24px)}
+#app.all details[data-k=qr] #qr{margin:16px auto 6px;border:3px solid #3b220d}
+#app.all .set{background:#fffaf0;border:2px solid #c99a3b}
+#app.all .plist{margin-top:30px}
+#app.all .pcnt{border-radius:15px 15px 0 0;border-bottom:4px solid #c99a3b;padding-top:38px}
+#app.all .ribbon{position:relative;z-index:1;width:62%;margin:-20px auto -30px;padding:9px;border-radius:6px;border:3px solid #2a1609;background:linear-gradient(#36b87c,#1f8253);color:#fff;font-size:22px;font-weight:900;text-align:center;cursor:pointer}
+#app.all .ribbon::before,#app.all .ribbon::after{content:'';position:absolute;top:12px;width:40px;height:100%;background:#16603d;z-index:-1}
+#app.all .ribbon::before{right:-32px;clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+#app.all .ribbon::after{left:-32px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
+#app.all .seats{background:none}
+#app.all .plist.shut>.seats{display:none}
+#app.all .tile{background:#3b220d;border-radius:14px}
+#app.all .pcnt::after{top:68%}
+#app.all .plist.shut .pcnt{border-bottom:0;border-radius:15px}
 </style>
 </head>
 <body>
@@ -951,9 +967,9 @@ function host(phones,saved){
     if(editing)return;
     hideBoard();keep();document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';if(phones)cfg.step=2;back.hidden=cfg.step===2&&!phones;fit(false);ring(0);pauseButton(null);document.getElementById('mine').innerHTML='';
     
-    app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>${phones?'المشاركة':'الباركود والمشاركة'}</summary><p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div><button id="share">مشاركة الرابط</button>${phones?'':`<div class="big">${digits(code)}</div>`}</details>
+    app.innerHTML=`<p><b>${phones?'لعب بالجوالات':'الشاشة الرئيسية • لعب جماعي'}</b></p>${last}<div id="panel"></div><details class="s2" data-k="qr" ${cfg.open.qr!==false?'open':''}><summary>${phones?'المشاركة':'الباركود والمشاركة'}</summary>${phones?'<div id="qr"></div><p style="text-align:center">امسح الرمز للانضمام إلى الغرفة</p>':'<p>امسحوا الباركود بكاميرا الجوال</p><div id="qr"></div>'}<button id="share">مشاركة الرابط</button>${phones?'':`<div class="big">${digits(code)}</div>`}</details>
     <button class="s2" id="prev">⬅️ الفئات والإعدادات</button>
-    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>⚙️ إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين</b><small>الحد الأقصى لعدد اللاعبين في الغرفة</small></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
+    <details class="s1" data-k="set" ${cfg.open.set?'open':''}><summary>${phones?'':'⚙️ '}إعدادات اللعبة</summary><div class="set"><div><b>عدد اللاعبين</b><small>الحد الأقصى لعدد اللاعبين في الغرفة</small></div><select name="need">${[1,2,3,4,5,6,7,8].map(v=>`<option ${cfg.need===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="set"><div><b>نوع اللعبة</b></div><select name="kind">${[['speed','اختر أسرع'],['type','اكتب أسرع'],['bluff','خدعة']].map(([v,t])=>`<option value="${v}" ${cfg.kind===v?'selected':''}>${t}</option>`).join('')}</select></div>${[['rounds','عدد الجولات','كم سؤال في اللعبة',[5,10,15,20]],['qt','وقت الكتابة','للخدعة و«اكتب أسرع»، بالثواني',null],['at','وقت الاختيار','ثواني اختيار الإجابة',null],['rt','وقت النتيجة','ثواني عرض الإجابات',null]].map(([k,t,d,l])=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><select name="${k}">${(l||[5,10,15,20,30,45,60,90,120]).map(v=>`<option ${cfg[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</details>
     <details class="s1" data-k="cat" ${cfg.open.cat?'open':''}><summary>اختر الفئة <small id="picked"></small></summary><div class="row">${tiles([REL,...Object.keys(CATS).filter(k=>!SUB.includes(k))])}</div><div id="subs"><div class="row">${tiles(['أهل البيت','قصص الأنبياء'])}</div><div id="ahl"><p><b>أقسام أهل البيت (ع)</b></p><div class="row">${tiles(AHL)}</div></div></div><div id="desc" class="card"></div></details>
     
     <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
@@ -973,7 +989,7 @@ function host(phones,saved){
       cfg.need=+app.querySelector('[name=need]').value;const pn=document.getElementById('panel');pn.innerHTML=panel(list(),cfg.need,mine);
       const ed=document.getElementById('ed');if(ed)ed.onclick=editMe;
       if(phones){const box=pn.querySelector('.plist'),r=box.querySelector('.ribbon');box.classList.toggle('shut',cfg.open.pl===false);
-        r.setAttribute('role','button');r.onclick=()=>{cfg.open.pl=!box.classList.toggle('shut')}}pn.querySelectorAll('.add').forEach(x=>x.onclick=()=>invite(link));
+        r.setAttribute('role','button');r.onclick=box.querySelector('.pcnt').onclick=()=>{cfg.open.pl=!box.classList.toggle('shut')}}pn.querySelectorAll('.add').forEach(x=>x.onclick=()=>invite(link));
       const open=app.querySelector(`.cat[value="${REL}"]`).checked;document.getElementById('subs').hidden=!open;
       if(!open)SUB.forEach(k=>app.querySelector(`.cat[value="${k}"]`).checked=false);
       const a=app.querySelector('.cat[value="أهل البيت"]').checked;document.getElementById('ahl').hidden=!a;
