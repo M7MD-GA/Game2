@@ -518,7 +518,7 @@ body:has(#sb) #tools,body:has(.title) #kickb{display:none}
 #pop.sheet{z-index:60}
 #pop.sheet div div{border:0;box-shadow:none;max-width:none;width:auto;padding:0;background:none;border-radius:0;font-size:inherit}
 #pop.sheet>div{max-height:85vh;overflow:auto;width:min(92vw,420px)}
-#pop.sheet textarea{box-sizing:border-box;width:100%;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid #c99a3b}
+#pop.sheet input,#pop.sheet textarea{box-sizing:border-box;width:100%;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid #c99a3b}
 #pop.sheet button{display:block;width:100%;margin:8px 0 0}
 #pop.sheet div .fbi{padding:8px 10px;background:#0000000d;border-radius:10px;font-size:18px}
 #pop.sheet .fbi{display:flex;flex-direction:column;gap:2px;text-align:right;margin-top:6px}
@@ -2018,25 +2018,46 @@ let leaveRoom=null;
 try{if(/[?&]dev\b/.test(location.search))localStorage.setItem('dev','1')}catch(e){}
 const isDev=()=>{try{return localStorage.getItem('dev')==='1'}catch(e){return false}};
 const tool={fb:null,list:null,kick:null,ask:null,hide:null};
-const inbox=()=>{try{return JSON.parse(localStorage.getItem('fb'))||[]}catch(e){return[]}};
-const saveFb=x=>{try{localStorage.setItem('fb',JSON.stringify(inbox().concat({...x,at:new Date().toLocaleString('ar')}).slice(-300)))}catch(e){}};
+// كل الرسايل تروح لصندوق المطوّر، وإذا ما فيه نت تنتظر في الجهاز وترسل بعدين
+const FB_URL='https://script.google.com/macros/s/AKfycbzgi-G-PQHHgBLWqm7HNb4XtQkKx3YQVld10vDFWKd0zticOpXVKAvy9Xv8ZxpcjdAP/exec';
+const fbq=v=>{try{if(v)localStorage.setItem('fbq',JSON.stringify(v));return JSON.parse(localStorage.getItem('fbq'))||[]}catch(e){return[]}};
+let flushing=false;
+async function flushFb(){
+  if(flushing)return;flushing=true;
+  try{let q;while((q=fbq()).length){await fetch(FB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({msg:q[0]})});fbq(fbq().slice(1))}}catch(e){}
+  flushing=false;
+}
+const saveFb=x=>{fbq(fbq().concat({...x,at:new Date().toLocaleString('ar')}).slice(-100));flushFb()};
+addEventListener('online',flushFb);flushFb();
 function sheet(html){document.getElementById('pop')?.remove();const d=document.createElement('div');d.id='pop';d.className='sheet';d.setAttribute('role','dialog');d.innerHTML=`<div>${html}<button type="button" data-x>إغلاق</button></div>`;d.querySelector('[data-x]').onclick=()=>d.remove();document.body.appendChild(d);return d}
 function showKick(ps,kick){
   const d=sheet(`<p>طرد لاعب</p>${ps.length?ps.map((n,k)=>`<button type="button" data-k="${k}">🚪 ${esc(n)}</button>`).join(''):'<p class="dim">ما فيه لاعبين تقدر تطردهم</p>'}`);
   d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}kick(ps[+b.dataset.k]);d.remove()});
 }
 function showFb(){
-  const n=isDev()?inbox().length:0;
-  const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><textarea maxlength="300" rows="4" placeholder="اكتب هنا"></textarea><button type="button" data-s>أرسل</button>${n?`<button type="button" data-in>📥 صندوق الاقتراحات (${n})</button>`:''}`);
+  const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><textarea maxlength="300" rows="4" placeholder="اكتب هنا"></textarea><button type="button" data-s>أرسل</button>${isDev()?'<button type="button" data-in>📥 صندوق الاقتراحات</button>':''}`);
   d.querySelector('[data-s]').onclick=()=>{const v=d.querySelector('textarea').value.trim();if(!v)return;
     if(tool.fb)tool.fb(v);else saveFb({n:'',text:v,q:''});d.remove();sheet('<p>وصل، شكراً ✔️</p>')};
-  const i=d.querySelector('[data-in]');if(i)i.onclick=showInbox;
+  const i=d.querySelector('[data-in]');if(i)i.onclick=()=>showInbox();
 }
-function showInbox(){
-  const l=inbox(),txt=l.map(x=>`${x.at} - ${x.n||'بدون اسم'}\n${x.text}${x.q?'\nالسؤال: '+x.q:''}`).join('\n\n');
-  const d=sheet(`<p>📥 الاقتراحات والشكاوي (${l.length})</p><div class="list">${l.slice().reverse().map(x=>`<div class="fbi"><small>${esc(x.n||'بدون اسم')} • ${esc(x.at)}</small><b>${esc(x.text)}</b>${x.q?`<small>السؤال: ${esc(x.q)}</small>`:''}</div>`).join('')}</div><button type="button" data-c>انسخ الكل</button><button type="button" data-d>امسح الكل</button>`);
+const fbKey=v=>{try{if(v!==undefined)localStorage.setItem('fbk',v);return localStorage.getItem('fbk')||''}catch(e){return''}};
+function askKey(msg=''){
+  const d=sheet(`<p>📥 كلمة سر الصندوق</p>${msg?`<p class="dim">${msg}</p>`:''}<input type="password" dir="ltr" autocomplete="off"><button type="button" data-ok>افتح</button>`);
+  d.querySelector('[data-ok]').onclick=()=>{const v=d.querySelector('input').value.trim();if(v){fbKey(v);showInbox()}};
+}
+async function showInbox(clear){
+  if(!fbKey())return askKey();
+  const w=sheet('<p>جاري التحميل...</p>');
+  let raw;try{raw=await(await fetch(FB_URL,{method:'POST',body:JSON.stringify({key:fbKey(),clear:!!clear})})).text()}
+  catch(e){if(w.isConnected)sheet('<p>ما قدرت أوصل للصندوق، تأكد من النت</p>');return}
+  if(!w.isConnected)return;
+  let l;try{l=JSON.parse(raw).map(x=>{try{return JSON.parse(x)}catch(e){return{text:x}}})}catch(e){l=null}
+  if(!Array.isArray(l)){const bad=raw.trim()==='ok';if(bad)fbKey('');return bad?askKey('كلمة السر غلط'):void sheet('<p>الصندوق ما رد صح، تأكد من نشر السكربت</p>')}
+  const txt=l.map(x=>`${x.at||''} - ${x.n||'بدون اسم'}\n${x.text}${x.q?'\nالسؤال: '+x.q:''}`).join('\n\n');
+  const d=sheet(`<p>📥 الاقتراحات والشكاوي (${l.length})</p><div class="list">${l.slice().reverse().map(x=>`<div class="fbi"><small>${esc(x.n||'بدون اسم')} • ${esc(x.at||'')}</small><b>${esc(x.text||'')}</b>${x.q?`<small>السؤال: ${esc(x.q)}</small>`:''}</div>`).join('')||'<div class="fbi">ما فيه رسايل</div>'}</div><button type="button" data-r>تحديث</button><button type="button" data-c>انسخ الكل</button><button type="button" data-d>امسح الكل</button>`);
+  d.querySelector('[data-r]').onclick=()=>showInbox();
   d.querySelector('[data-c]').onclick=e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='انتسخ ✔️').catch(()=>e.target.textContent='ما قدرت أنسخ');
-  const del=d.querySelector('[data-d]');del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='متأكد؟ اضغط مرة ثانية';return}localStorage.removeItem('fb');d.remove()};
+  const del=d.querySelector('[data-d]');del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='متأكد؟ اضغط مرة ثانية';return}showInbox(true)};
 }
 {const t=document.createElement('div');t.id='tools';
   t.innerHTML='<button type="button" id="fbb" aria-label="اقتراح أو شكوى">💬</button><button type="button" id="kickb" aria-label="طرد لاعب" hidden>🚪</button>';
