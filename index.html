@@ -2014,9 +2014,9 @@ let fitT;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(
 new MutationObserver(refit).observe(document.body,{childList:true,subtree:true});addEventListener('resize',refit);
 let leaveRoom=null;
 /* طرد لاعب + اقتراح أو شكوى */
-// صندوق الاقتراحات للمطوّر بس: يتفعّل في جهازه بفتح الرابط مرة وفيه ?dev
-try{if(/[?&]dev\b/.test(location.search))localStorage.setItem('dev','1')}catch(e){}
-const isDev=()=>{try{return localStorage.getItem('dev')==='1'}catch(e){return false}};
+// زر الصندوق ما يطلع إلا في جهاز دخّل كلمة السر الصح (من رابط فيه ?dev)
+const isDev=()=>{try{return localStorage.getItem('devok')==='1'}catch(e){return false}};
+const setDev=v=>{try{v?localStorage.setItem('devok','1'):localStorage.removeItem('devok')}catch(e){}};
 const tool={fb:null,list:null,kick:null,ask:null,hide:null};
 // كل الرسايل تروح لصندوق المطوّر، وإذا ما فيه نت تنتظر في الجهاز وترسل بعدين
 const FB_URL='https://script.google.com/macros/s/AKfycbzgi-G-PQHHgBLWqm7HNb4XtQkKx3YQVld10vDFWKd0zticOpXVKAvy9Xv8ZxpcjdAP/exec';
@@ -2054,7 +2054,8 @@ async function showInbox(clear){
   catch(e){if(w.isConnected)fbFail('ما قدرت أوصل للصندوق، تأكد من النت');return}
   if(!w.isConnected)return;
   let l;try{l=JSON.parse(raw).map(x=>{try{return JSON.parse(x)}catch(e){return{text:x}}})}catch(e){l=null}
-  if(!Array.isArray(l)){const bad=raw.trim()==='ok';if(bad)fbKey('');return bad?askKey('كلمة السر غلط'):void fbFail('الصندوق ما رد صح، تأكد من نشر السكربت')}
+  if(!Array.isArray(l)){const bad=raw.trim()==='ok';if(bad){fbKey('');setDev(false)}return bad?askKey('كلمة السر غلط'):void fbFail('الصندوق ما رد صح، تأكد من نشر السكربت')}
+  setDev(true);
   const txt=l.map(x=>`${x.at||''} - ${x.n||'بدون اسم'}\n${x.text}${x.q?'\nالسؤال: '+x.q:''}`).join('\n\n');
   const d=sheet(`<p>📥 الاقتراحات والشكاوي (${l.length})</p><div class="list">${l.slice().reverse().map(x=>`<div class="fbi"><small>${esc(x.n||'بدون اسم')} • ${esc(x.at||'')}</small><b>${esc(x.text||'')}</b>${x.q?`<small>السؤال: ${esc(x.q)}</small>`:''}</div>`).join('')||'<div class="fbi">ما فيه رسايل</div>'}</div><button type="button" data-r>تحديث</button><button type="button" data-c>انسخ الكل</button><button type="button" data-d>امسح الكل</button><button type="button" data-k>🔑 غيّر كلمة السر</button>`);
   newKey(d);
@@ -2145,6 +2146,7 @@ function start(){
     else{if(last.v.pid)store('pid',last.v.pid);store('join',last.v);player('')}
   };
 }
+if(/[?&]dev\b/.test(location.search)&&!isDev())setTimeout(()=>fbKey()?showInbox():askKey(),300);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // الحركة تشتغل لما تتغير الشاشة بس، مو مع كل تحديث لنفس الشاشة
 {const a=document.getElementById('app');let last='',t;
