@@ -508,6 +508,20 @@ body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba
 #app .qv .tab{display:table;margin:8px auto 0}
 #app #skip{display:block;width:min(100%,360px);margin:12px auto}
 @media (min-width:900px) and (min-height:500px){#app .turn{width:min(760px,80vw);max-width:none}#app .turn>img{width:20vh}#app .turn h2{font-size:4vh;margin:.5vh 0}#app .cbox button{font-size:3.4vh;padding:1.4vh}}
+/* أزرار الاقتراحات والطرد */
+#tools{position:fixed;left:8px;bottom:10px;z-index:40;display:flex;flex-direction:column;gap:8px}
+#tools[hidden]{display:none}
+#tools button{width:42px;height:42px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:19px;background:#4a2c14;border:2px solid #eec45a;opacity:.88}
+#tools button[hidden]{display:none}
+body:has(#app .foot) #tools{bottom:150px}
+body:has(#sb) #tools,body:has(.title) #kickb{display:none}
+#pop.sheet{z-index:60}
+#pop.sheet div div{border:0;box-shadow:none;max-width:none;width:auto;padding:0;background:none;border-radius:0;font-size:inherit}
+#pop.sheet>div{max-height:85vh;overflow:auto;width:min(92vw,420px)}
+#pop.sheet textarea{box-sizing:border-box;width:100%;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid #c99a3b}
+#pop.sheet button{display:block;width:100%;margin:8px 0 0}
+#pop.sheet div .fbi{padding:8px 10px;background:#0000000d;border-radius:10px;font-size:18px}
+#pop.sheet .fbi{display:flex;flex-direction:column;gap:2px;text-align:right;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1630,7 +1644,26 @@ function host(phones,saved){
     if(n===o)return true;if(P[n])return false;
     P[n]=P[o];delete P[o];P[n].c.n=n;if(o===mine){mine=n;local.n=n}return true;
   }
+  const kickable=()=>!phones&&cfg.ctl==='phone'?null:names().filter(n=>n!==mine);
+  function kick(n){
+    const p=P[n];if(!p||n===mine||p.c===bossC)return;
+    (cfg.banned=cfg.banned||[]).push(p.pid);send(n,{t:'kicked'});p.c.n=undefined;delete P[n];keep();
+    if(phase==='lobby')return lobby();
+    opts?.forEach(o=>o.by=o.by.filter(x=>x!==n));
+    if(pausedBy===n)setPause(false);
+    if(scoring||paused)return;
+    const all=f=>on().length&&on().every(f);
+    if(phase==='pick'){if(chooser===n)choose(Math.floor(Math.random()*offers.length))}
+    else if(phase==='write'&&all(x=>P[x].ans))cfg.kind==='type'?reveal():vote();
+    else if(phase==='vote'&&all(x=>P[x].vote!=null))reveal();
+    else draw();
+  }
+  const addFb=(n,v)=>saveFb({n,text:String(v).slice(0,300),q:phase!=='lobby'&&qs[i]?`${qs[i][0]} (${qs[i][1]})`:''});
+  tool.fb=v=>addFb(mine,v);tool.list=kickable;tool.kick=kick;tool.hide=()=>!phones&&cfg.ctl==='phone';
   function receive(c,m){
+    if(m.t==='fb'){if(c.n||c===bossC)addFb(c.n||'المقدّم',m.v);return}
+    if(m.t==='who'||m.t==='kick'){if(!phones&&c===bossC&&cfg.ctl==='phone'){if(m.t==='kick')kick(m.n);else c.send({t:'who',ps:names().filter(n=>P[n].c!==bossC)})}return}
+    if(m.t==='join'&&m.pid&&cfg.banned?.includes(m.pid))return c.send({t:'kicked'});
     if(m.t==='leave'){
       const wasBoss=c===bossC;
       if(wasBoss&&phase==='end')toLobby();
@@ -1954,7 +1987,15 @@ function player(code){
       c.on('open',()=>{clearTimeout(wait);c.send({t:'join',name,av:me,pid})});
       c.on('close',()=>{app.innerHTML='<p>نرجع نتصل...</p>';setTimeout(()=>location.reload(),4000)});
       leaveRoom=()=>c.send({t:'leave'});
+      let out=false;
+      tool.fb=v=>c.send({t:'fb',v});tool.isBoss=false;tool.ask=()=>c.send({t:'who'});
       c.on('data',m=>{
+        if(out)return;
+        if(m.t==='who')return showKick(m.ps,n=>c.send({t:'kick',n}));
+        if(m.t==='kicked'){out=true;tool.fb=tool.ask=null;leaveRoom=null;store('join',null);history.replaceState(null,'',location.href.split('#')[0]);ring(0);pauseButton(null);overlay(false);hideBoard();back.hidden=true;
+          ['mine','others'].forEach(x=>document.getElementById(x).innerHTML='');document.getElementById('cnt').textContent='';
+          app.className='';app.innerHTML='<h1>طلّعك صاحب الغرفة</h1><button type="button" onclick="location.reload()">رجوع للبداية</button>';return}
+        if(['setup','ctl','bx'].includes(m.t))tool.isBoss=true;else if(m.t==='wait')tool.isBoss=false;
         if(m.t==='info'){const el=document.querySelector('#app .info');if(el)el.outerHTML=m.h;return}
         if(['setup','ctl','wait','msg','res','bx','write','vote','turn'].includes(m.t))back.hidden=!(['setup','ctl','wait'].includes(m.t)||(m.t==='bx'&&m.end)||(['msg','res'].includes(m.t)&&!m.run));
         if(m.t==='taken'){back.hidden=false;editing=true;
@@ -1972,6 +2013,35 @@ const back=document.getElementById('back');
 let fitT;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(autofit)};
 new MutationObserver(refit).observe(document.body,{childList:true,subtree:true});addEventListener('resize',refit);
 let leaveRoom=null;
+/* طرد لاعب + اقتراح أو شكوى */
+const tool={fb:null,list:null,kick:null,ask:null,hide:null};
+const inbox=()=>{try{return JSON.parse(localStorage.getItem('fb'))||[]}catch(e){return[]}};
+const saveFb=x=>{try{localStorage.setItem('fb',JSON.stringify(inbox().concat({...x,at:new Date().toLocaleString('ar')}).slice(-300)))}catch(e){}};
+function sheet(html){document.getElementById('pop')?.remove();const d=document.createElement('div');d.id='pop';d.className='sheet';d.setAttribute('role','dialog');d.innerHTML=`<div>${html}<button type="button" data-x>إغلاق</button></div>`;d.querySelector('[data-x]').onclick=()=>d.remove();document.body.appendChild(d);return d}
+function showKick(ps,kick){
+  const d=sheet(`<p>طرد لاعب</p>${ps.length?ps.map((n,k)=>`<button type="button" data-k="${k}">🚪 ${esc(n)}</button>`).join(''):'<p class="dim">ما فيه لاعبين تقدر تطردهم</p>'}`);
+  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}kick(ps[+b.dataset.k]);d.remove()});
+}
+function showFb(){
+  const n=inbox().length;
+  const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><textarea maxlength="300" rows="4" placeholder="اكتب هنا"></textarea><button type="button" data-s>أرسل</button>${n?`<button type="button" data-in>📥 صندوق الاقتراحات (${n})</button>`:''}`);
+  d.querySelector('[data-s]').onclick=()=>{const v=d.querySelector('textarea').value.trim();if(!v)return;
+    if(tool.fb)tool.fb(v);else saveFb({n:'',text:v,q:''});d.remove();sheet('<p>وصل، شكراً ✔️</p>')};
+  const i=d.querySelector('[data-in]');if(i)i.onclick=showInbox;
+}
+function showInbox(){
+  const l=inbox(),txt=l.map(x=>`${x.at} - ${x.n||'بدون اسم'}\n${x.text}${x.q?'\nالسؤال: '+x.q:''}`).join('\n\n');
+  const d=sheet(`<p>📥 الاقتراحات والشكاوي (${l.length})</p><div class="list">${l.slice().reverse().map(x=>`<div class="fbi"><small>${esc(x.n||'بدون اسم')} • ${esc(x.at)}</small><b>${esc(x.text)}</b>${x.q?`<small>السؤال: ${esc(x.q)}</small>`:''}</div>`).join('')}</div><button type="button" data-c>انسخ الكل</button><button type="button" data-d>امسح الكل</button>`);
+  d.querySelector('[data-c]').onclick=e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='انتسخ ✔️').catch(()=>e.target.textContent='ما قدرت أنسخ');
+  const del=d.querySelector('[data-d]');del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='متأكد؟ اضغط مرة ثانية';return}localStorage.removeItem('fb');d.remove()};
+}
+{const t=document.createElement('div');t.id='tools';
+  t.innerHTML='<button type="button" id="fbb" aria-label="اقتراح أو شكوى">💬</button><button type="button" id="kickb" aria-label="طرد لاعب" hidden>🚪</button>';
+  document.body.appendChild(t);
+  const k=t.querySelector('#kickb');
+  t.querySelector('#fbb').onclick=showFb;
+  k.onclick=()=>tool.ask?tool.ask():tool.list&&showKick(tool.list()||[],tool.kick);
+  setInterval(()=>{t.hidden=!!tool.hide?.();k.hidden=!(tool.ask?tool.isBoss:tool.list?.())},400);}
 let inHost=false,hostBack=null;
 back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();
   if(app.querySelector('#j')){history.replaceState(null,'',location.href.split('#')[0]);return enterCode()}
