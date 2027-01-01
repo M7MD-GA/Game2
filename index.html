@@ -323,14 +323,16 @@ html:has(#mk),body:has(#mk){overflow:hidden;overscroll-behavior:none}
 #app.all .plist .pcnt{display:flex;justify-content:center;align-items:baseline;gap:10px;padding:18px 56px;font-size:16px;color:#fff4d0}
 #app.all .plist .pcnt::before{content:'اللاعبون';order:1;font-size:21px;color:#ffe29a}
 #app.all .plist .pcnt::after{top:50%}
-/* الإعدادات بخط أصغر */
+/* الإعدادات بخط أصغر في الشاشة الكبيرة بس، والجوال بحجمه الأصلي */
+@media (min-width:900px) and (min-height:500px){
 #app .set{padding:7px 10px;margin-bottom:10px}
 #app .set b{font-size:15px}
 #app .set small{font-size:11px}
 #app .set .dd{font-size:16px;min-width:64px;min-height:0;padding:6px 14px}
 #app .foot b{font-size:14px}
+}
 /* انتقالة بسيطة بين الشاشات */
-@keyframes scr{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes scr{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #app.enter>*:not(.foot){animation:scr .32s ease-out backwards}
 #sb{animation:fade .25s ease-out}
