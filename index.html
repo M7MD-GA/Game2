@@ -317,6 +317,12 @@ html:has(#mk),body:has(#mk){overflow:hidden;overscroll-behavior:none}
 #app .grp .opt:not(.pic){flex:0 0 calc(33.333% - 6px);max-width:170px}
 #app .grp .opt:not(.pic) span{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:9/16;padding:4px;color:#fff}
 #app .set[hidden]{display:none!important}
+/* رأس اللاعبين نفس رأس باقي الأقسام */
+#app.all .plist{margin-top:0}
+#app.all .plist .ribbon{display:none}
+#app.all .plist .pcnt{display:flex;justify-content:center;align-items:baseline;gap:10px;padding:18px 56px;font-size:16px;color:#fff4d0}
+#app.all .plist .pcnt::before{content:'اللاعبون';order:1;font-size:21px;color:#ffe29a}
+#app.all .plist .pcnt::after{top:50%}
 </style>
 </head>
 <body>
