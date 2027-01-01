@@ -522,6 +522,8 @@ body:has(#sb) #tools,body:has(.title) #kickb{display:none}
 #pop.sheet button{display:block;width:100%;margin:8px 0 0}
 #pop.sheet div .fbi{padding:8px 10px;background:#0000000d;border-radius:10px;font-size:18px}
 #pop.sheet .fbi{display:flex;flex-direction:column;gap:2px;text-align:right;margin-top:6px}
+#pop.sheet input{box-sizing:border-box;width:100%;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid #c99a3b;margin-bottom:8px}
+#pop.sheet .err{color:#a32020;font-size:17px;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -1658,10 +1660,10 @@ function host(phones,saved){
     else if(phase==='vote'&&all(x=>P[x].vote!=null))reveal();
     else draw();
   }
-  const addFb=(n,v)=>saveFb({n,text:String(v).slice(0,300),q:phase!=='lobby'&&qs[i]?`${qs[i][0]} (${qs[i][1]})`:''});
-  tool.fb=v=>addFb(mine,v);tool.list=kickable;tool.kick=kick;tool.hide=()=>!phones&&cfg.ctl==='phone';
+  const addFb=(n,v)=>saveFb({n:String(n||'').slice(0,30),text:String(v).slice(0,300),q:phase!=='lobby'&&qs[i]?`${qs[i][0]} (${qs[i][1]})`:''});
+  tool.fb=(v,n)=>addFb(n||mine,v);tool.list=kickable;tool.kick=kick;tool.hide=()=>!phones&&cfg.ctl==='phone';
   function receive(c,m){
-    if(m.t==='fb'){if(c.n||c===bossC)addFb(c.n||'المقدّم',m.v);return}
+    if(m.t==='fb'){if(c.n||c===bossC)addFb(m.n||c.n||'المقدّم',m.v);return}
     if(m.t==='who'||m.t==='kick'){if(!phones&&c===bossC&&cfg.ctl==='phone'){if(m.t==='kick')kick(m.n);else c.send({t:'who',ps:names().filter(n=>P[n].c!==bossC)})}return}
     if(m.t==='join'&&m.pid&&cfg.banned?.includes(m.pid))return c.send({t:'kicked'});
     if(m.t==='leave'){
@@ -1988,7 +1990,7 @@ function player(code){
       c.on('close',()=>{app.innerHTML='<p>نرجع نتصل...</p>';setTimeout(()=>location.reload(),4000)});
       leaveRoom=()=>c.send({t:'leave'});
       let out=false;
-      tool.fb=v=>c.send({t:'fb',v});tool.isBoss=false;tool.ask=()=>c.send({t:'who'});
+      tool.fb=(v,n)=>c.send({t:'fb',v,n});tool.isBoss=false;tool.ask=()=>c.send({t:'who'});
       c.on('data',m=>{
         if(out)return;
         if(m.t==='who')return showKick(m.ps,n=>c.send({t:'kick',n}));
@@ -2035,9 +2037,13 @@ function showKick(ps,kick){
   d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}kick(ps[+b.dataset.k]);d.remove()});
 }
 function showFb(){
-  const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><textarea maxlength="300" rows="4" placeholder="اكتب هنا"></textarea><button type="button" data-s>أرسل</button>${isDev()?'<button type="button" data-in>📥 صندوق الاقتراحات</button>':''}`);
-  d.querySelector('[data-s]').onclick=()=>{const v=d.querySelector('textarea').value.trim();if(!v)return;
-    if(tool.fb)tool.fb(v);else saveFb({n:'',text:v,q:''});d.remove();sheet('<p>وصل، شكراً ✔️</p>')};
+  const d=sheet(`<p>اقتراح أو شكوى على الأسئلة</p><input data-n maxlength="30" placeholder="اسمك (لازم)" autocomplete="off"><textarea maxlength="300" rows="4" placeholder="اكتب اقتراحك أو شكواك"></textarea><p data-e class="err" hidden></p><button type="button" data-s>أرسل</button>${isDev()?'<button type="button" data-in>📥 صندوق الاقتراحات</button>':''}`);
+  const name=d.querySelector('[data-n]'),err=d.querySelector('[data-e]');
+  try{name.value=localStorage.getItem('fbn')||store('join')?.name||''}catch(e){}
+  d.querySelector('[data-s]').onclick=()=>{const v=d.querySelector('textarea').value.trim(),n=name.value.trim();
+    if(!n||!v){err.textContent=!n?'اكتب اسمك أول':'اكتب الاقتراح أو الشكوى';err.hidden=false;return}
+    try{localStorage.setItem('fbn',n)}catch(e){}
+    if(tool.fb)tool.fb(v,n);else saveFb({n,text:v,q:''});d.remove();sheet('<p>وصل، شكراً ✔️</p>')};
   const i=d.querySelector('[data-in]');if(i)i.onclick=()=>showInbox();
 }
 const fbKey=v=>{try{if(v!==undefined)localStorage.setItem('fbk',v);return localStorage.getItem('fbk')||''}catch(e){return''}};
