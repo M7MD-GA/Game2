@@ -1420,6 +1420,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
     if(sig===last)return;last=sig;
     a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');clearTimeout(t);t=setTimeout(()=>a.classList.remove('enter'),450);
   }).observe(a,{childList:true,subtree:true});}
+// في الجوال: أول ضغطة تخفي شريط المتصفح (وإذا طلع من ملء الشاشة ترجعه الضغطة الجاية)
+addEventListener('click',e=>{
+  const r=document.documentElement;
+  if(!r.requestFullscreen||document.fullscreenElement||!matchMedia('(pointer:coarse)').matches)return;
+  if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||e.target.closest('input,textarea'))return;
+  r.requestFullscreen({navigationUI:'hide'}).then(()=>document.getElementById('full')?.remove()).catch(()=>{});
+},true);
 </script>
 </body>
 </html>
