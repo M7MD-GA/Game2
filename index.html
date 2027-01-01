@@ -367,6 +367,20 @@ body:has(#app.step1,#app.step2) main{max-width:1400px;width:96vw}
 #app.step2>#take{width:min(100%,520px);justify-self:center}
 #app.step1 .grp .opt.pic,#app.step1 .grp .opt:not(.pic){flex:0 0 calc(12.5% - 8px)}
 }
+/* ملخص الاختيارات */
+#app .info{background:var(--card);color:var(--ink);border:2px solid #c99a3b;border-radius:14px;padding:8px 10px;margin:0 0 12px;text-align:center}
+#app .info b{display:block;font-size:17px}
+#app .info small{display:block;font-size:13px;opacity:.75;margin:2px 0}
+#app .info span{display:inline-block;background:#6b3f1e;color:#ffe29a;border-radius:20px;padding:1px 10px;margin:2px;font-size:13px}
+#app .chk{min-height:24px;margin:6px 0}
+#app #take{margin-top:18px}
+@media (min-width:900px) and (min-height:500px) and (orientation:landscape){
+#app.step2>#panel{flex-direction:column;gap:1.2vh}
+#app.step2 .info{margin:0}
+#app.step2 .info b{font-size:2.8vh}
+#app.step2 .info small,#app.step2 .info span{font-size:2vh}
+#app.step2>#take{margin-top:2.5vh}
+}
 </style>
 </head>
 <body>
@@ -1058,7 +1072,7 @@ function view(m,tx,home){
   if(m.t!=='wait')editing=false;
   if(m.t==='wait'&&!editing)app.innerHTML=`<h1>دخلت ✔️</h1><p>أنت بنفس الغرفة، انتظر البداية</p><div id="qr"></div><div class="big">${digits(m.code)}</div>`+m.h;
   if(m.t==='wait'&&!editing){
-    app.insertAdjacentHTML('afterbegin',panel(m.ps,m.need,m.n));
+    app.insertAdjacentHTML('afterbegin',panel(m.ps,m.need,m.n)+(m.info||''));
     app.querySelectorAll('.add').forEach(x=>x.onclick=()=>invite(m.link));
     document.getElementById('ed').onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v});view({...m,n:v,a,ps:m.ps.map(q=>q[0]===m.n?[v,a,q[2]]:q)},tx,home)},m.ps.filter(q=>q[0]!==m.n).map(q=>q[1][0]))};
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
@@ -1188,6 +1202,7 @@ function host(phones,saved){
     else if(phase==='vote'&&p.vote==null)send(n,{t:'vote',run:1,left,total,q:Q(),o:opts.map((o,k)=>[k,o.text,o.by.includes(n)]).filter(x=>!x[2])});
     else send(n,{t:'msg',run:phase!=='end',v:phase==='reveal'||phase==='end'?'شوف الشاشة الكبيرة 👀':'تم ✔️ انتظر الباقين'});
   }
+  const info=()=>{const k=use();return`<div class="info"><b>${{speed:'اختر أسرع',type:'اكتب أسرع',bluff:'خدعة'}[cfg.kind]} • ${cfg.end==='points'?`الفوز عند ${cfg.target} نقطة`:`${cfg.rounds} جولة`}</b><small>${k.length?`الفئات (${k.length})`:'ما اخترتوا فئة'}</small><div>${k.map(x=>`<span>${x}</span>`).join('')}</div></div>`};
   function lobby(){
     const tiles=l=>l.map(k=>`<label class="opt tile zoo${IMG[k]?' pic':''}"><input type="checkbox" class="cat" value="${k}" ${cfg.cats.includes(k)?'checked':''}><span>${IMG[k]?`<img src="${IMG[k]}" alt="${k}">`:k}</span></label>`).join('');
     const chips=(n,list)=>list.map(v=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${cfg[n]===v?'checked':''}><span>${v}</span></label>`).join('');
@@ -1221,7 +1236,7 @@ function host(phones,saved){
     <div class="foot"><b id="sum"></b><button id="go">ابدأ اللعبة</button></div>`;
     
     new QRCode(document.getElementById('qr'),{text:link,width:240,height:240});
-    names().forEach(n=>n!==mine&&!(cfg.ctl==='phone'&&P[n].c===bossC)&&send(n,{t:'wait',h:last,code,link,n,a:P[n].av,ps:list(),need:cfg.need}));
+    names().forEach(n=>n!==mine&&!(cfg.ctl==='phone'&&P[n].c===bossC)&&send(n,{t:'wait',h:last,code,link,n,a:P[n].av,ps:list(),need:cfg.need,info:info()}));
     app.className=phones?'all':'step'+(cfg.step||1);
     document.getElementById('prev').onclick=()=>{cfg.step=1;lobby()};
     const editMe=()=>{editing=true;
@@ -1232,7 +1247,7 @@ function host(phones,saved){
     const go=document.getElementById('go');
     const upd=()=>{
       [...app.querySelector('[name=need]').options].forEach(o=>o.disabled=+o.value<names().length);
-      cfg.need=+app.querySelector('[name=need]').value;const pn=document.getElementById('panel');pn.innerHTML=panel(list(),cfg.need,mine);
+      cfg.need=+app.querySelector('[name=need]').value;const pn=document.getElementById('panel');pn.innerHTML=panel(list(),cfg.need,mine)+(phones?'':info());
       const ed=document.getElementById('ed');if(ed)ed.onclick=editMe;
       if(phones){const box=pn.querySelector('.plist'),r=box.querySelector('.ribbon');box.classList.toggle('shut',cfg.open.pl===false);
         r.setAttribute('role','button');r.onclick=box.querySelector('.pcnt').onclick=()=>{cfg.open.pl=!box.classList.toggle('shut')}}pn.querySelectorAll('.add').forEach(x=>x.onclick=()=>invite(link));
@@ -1244,7 +1259,9 @@ function host(phones,saved){
       ['qt','at','rt'].forEach(k=>cfg[k]=+app.querySelector(`[name=${k}]`).value);
       go.disabled=!cfg.cats.length||(cfg.step===2&&!need());go.textContent=cfg.step!==2?'التالي':!need()?'ننتظر اللاعبين':'ابدأ اللعبة';
       const n=cfg.cats.length?use().length:0;document.getElementById('picked').textContent=`(مختار ${n} من ${Object.keys(CATS).length})`;
-      document.getElementById('sum').textContent=`${n} فئات • ${need()} لاعبين`};
+      document.getElementById('sum').textContent=`${n} فئات • ${need()} لاعبين`;
+      if(!phones){const el=pn.querySelector('.info');if(el)el.outerHTML=info()}
+      names().forEach(x=>x!==mine&&!(cfg.ctl==='phone'&&P[x].c===bossC)&&send(x,{t:'info',h:info()}))};
     app.querySelectorAll('details').forEach(d=>d.ontoggle=()=>cfg.open[d.dataset.k]=d.open);
     app.querySelectorAll('.opt input,.set select').forEach(x=>x.onchange=upd);wireGroups(app,upd);app.querySelectorAll('.set select').forEach(numberList);upd();
     if(!phones&&cfg.ctl==='phone'){
@@ -1369,6 +1386,7 @@ function player(code){
       c.on('close',()=>{app.innerHTML='<p>نرجع نتصل...</p>';setTimeout(()=>location.reload(),4000)});
       leaveRoom=()=>c.send({t:'leave'});
       c.on('data',m=>{
+        if(m.t==='info'){const el=document.querySelector('#app .info');if(el)el.outerHTML=m.h;return}
         if(['setup','ctl','wait','msg','res','bx','write','vote'].includes(m.t))back.hidden=!(['setup','ctl','wait'].includes(m.t)||(m.t==='bx'&&m.end)||(['msg','res'].includes(m.t)&&!m.run));
         if(m.t==='taken'){back.hidden=false;editing=true;
           editor(name,me,(v,a)=>{editing=false;name=v;me[0]=a[0];myAv=me;store('join',{room,name,pid});app.innerHTML='<p>جاري الدخول...</p>';c.send({t:'join',name,av:me,pid})},m.v);
@@ -1418,11 +1436,24 @@ function menu(){
   document.getElementById('h2').onclick=()=>{atMenu=false;inHost=true;back.hidden=false;host(true)};
 }
 function enterCode(any){
-  app.className='';app.innerHTML=`<div class="pair enter"><h2>${any?'اكتب رقم الغرفة':'اكتب الرقم اللي على الشاشة'}</h2>${any?'<p>تلقاه على الشاشة الكبيرة أو في جوال صاحب الغرفة</p>':''}<div class="otp">${'<span></span>'.repeat(6)}<input id="rc" inputmode="numeric" autocomplete="off" aria-label="الرقم"></div><button id="rn">دخول</button></div>`;
+  app.className='';app.innerHTML=`<div class="pair enter"><h2>${any?'اكتب رقم الغرفة':'اكتب الرقم اللي على الشاشة'}</h2>${any?'<p>تلقاه على الشاشة الكبيرة أو في جوال صاحب الغرفة</p>':''}<div class="otp">${'<span></span>'.repeat(6)}<input id="rc" inputmode="numeric" autocomplete="off" aria-label="الرقم"></div><p class="chk"></p></div>`;
   const i=document.getElementById('rc'),box=app.querySelectorAll('.otp span');
   const show=()=>{i.value=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,6);box.forEach((b,k)=>{b.textContent=i.value[k]||'';b.className=k===Math.min(i.value.length,5)?'cur':''})};
-  i.oninput=show;i.onkeydown=e=>{if(e.key==='Enter')document.getElementById('rn').click()};show();i.focus();
-  document.getElementById('rn').onclick=()=>{const v=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(v.length!==6)return warn('الرقم ست خانات');player(v)};
+  let busy=false;
+  const check=()=>{const v=i.value;if(v.length!==6||busy)return;busy=true;
+    const note=app.querySelector('.chk');note.textContent='نتأكد من الرقم...';
+    let done=false,peer;
+    const end=err=>{if(done)return;done=true;busy=false;clearTimeout(t);try{peer&&peer.destroy&&peer.destroy()}catch(e){}
+      if(!i.isConnected)return;note.textContent='';
+      if(!err)return player(v);
+      i.value='';show();warn(err)};
+    const t=setTimeout(()=>end('ما قدرت أتصل، تأكد من النت وجرب مرة ثانية'),12000);
+    if(!window.Peer)return end('ما قدرت أتصل، تأكد من النت وجرب مرة ثانية');
+    peer=new Peer();
+    peer.on('error',e=>end(e&&e.type==='peer-unavailable'?'الرقم غلط، تأكد من الرقم اللي على الشاشة':'ما قدرت أتصل، تأكد من النت وجرب مرة ثانية'));
+    peer.on('open',()=>{const c=peer.connect('khid3a-'+v,{reliable:true});c.on('open',()=>end())});
+  };
+  i.oninput=()=>{show();check()};i.onkeydown=e=>{if(e.key==='Enter')check()};show();i.focus();
 }
 function start(){
   let last=null;try{last=JSON.parse(localStorage.getItem('last'))}catch(e){}

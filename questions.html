@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أسئلة المسابقة</title>
+<style>
+body{margin:0;padding:16px;background:#f8ecc9;color:#3b220d;font:17px/1.7 system-ui,sans-serif}
+main{max-width:700px;margin:auto}
+h1{font-size:26px;margin:0 0 4px}
+h2{margin:22px 0 8px;border-bottom:3px solid #c99a3b}
+details{background:#fffaf0;border:2px solid #c99a3b;border-radius:12px;margin:8px 0;padding:8px 14px}
+summary{font-weight:800;cursor:pointer}
+li{margin:10px 0}
+li b{display:block;color:#1d7049}
+</style>
+</head>
+<body>
+<main>
+<h1>أسئلة المسابقة</h1>
+<p id="total">جاري التحميل...</p>
+<div id="list"></div>
+</main>
+<script>
+// تقرأ الأسئلة من اللعبة نفسها، فتبقى محدثة دايم
+fetch('index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
+  const cut=(a,b)=>{const i=t.indexOf(a)+a.length;return t.slice(i,t.indexOf(b,i))};
+  const CATS=Function('return '+cut('const CATS=','`};')+'`}')();
+  const GROUPS=Function('return ['+cut('const GROUPS=[',',shut=')+'')();
+  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+  const list=document.getElementById('list');let cats=0,qs=0;
+  for(const [group,names] of GROUPS){
+    list.append(el('h2',group));
+    for(const name of names){
+      const lines=(CATS[name]||'').split('\n').filter(l=>l.includes('|'));cats++;qs+=lines.length;
+      const d=el('details'),ol=el('ol');d.append(el('summary',`${name} (${lines.length} سؤال)`),ol);
+      for(const l of lines){const [q,a]=l.split('|');const li=el('li',q.trim());li.append(el('b',a.trim()));ol.append(li)}
+      list.append(d);
+    }
+  }
+  document.getElementById('total').textContent=`${cats} فئة • ${qs} سؤال. اضغط على الفئة علشان تشوف أسئلتها وإجاباتها.`;
+}).catch(()=>document.getElementById('total').textContent='ما قدرت أحمّل الأسئلة، حدّث الصفحة');
+</script>
+</body>
+</html>
