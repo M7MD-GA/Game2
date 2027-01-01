@@ -426,7 +426,7 @@ body:has(#app.step1,#app.step2) main{max-width:1400px;width:96vw}
 @media (min-width:900px) and (min-height:500px){#ttl{width:17vh;height:17vh}}
 /* زرين القائمة: صغار والكلام واضح */
 #app .mb{display:flex;align-items:center;gap:12px;width:min(100%,340px);margin:12px auto;padding:8px 10px;border-radius:16px;border:2px solid #ffe29a;background:linear-gradient(#ffe29a,#d9a63f);color:#3b220d;box-shadow:0 4px 0 #7a5418,0 6px 8px #0006}
-#app .mb span{flex:0 0 92px;height:54px;overflow:hidden;border-radius:10px;border:2px solid #7a5418;position:relative}
+#app .mb span{flex:0 0 92px;height:48px;overflow:hidden;border-radius:10px;border:2px solid #7a5418;position:relative}
 #app .mb span img{position:absolute;top:0;left:50%;width:138px;max-width:none;margin:0;transform:translateX(-50%);filter:none}
 #app .mb b{flex:1;font-size:21px;text-align:center;white-space:nowrap;text-shadow:none}
 /* خلفية متحركة: نجوم تنساب وذرات ذهبية تطلع */
@@ -448,6 +448,13 @@ body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 #ffe29a00}50%{box-shadow:0 0 14px 3px #ffe29acc,inset 0 0 12px #ffe29a88}}
 @keyframes shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(300%)}}
 @media (prefers-reduced-motion:reduce){.home::after,#app .home .hot,#app .home .hot::after{animation:none!important}.home::after,#app .home .hot::after{display:none}}
+/* زرين القائمة: نفس لمعة أزرار البداية */
+#app .mb{position:relative;overflow:hidden;animation:mbglow 1.8s ease-in-out infinite;transition:transform .12s}
+#app .mb::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:translateX(-120%);animation:shine 2.6s ease-in-out infinite}
+#app #h2.mb,#app #h2.mb::after{animation-delay:.4s}
+#app .mb:active{transform:scale(.95)}
+@keyframes mbglow{0%,100%{box-shadow:0 4px 0 #7a5418,0 0 0 0 #ffe29a00}50%{box-shadow:0 4px 0 #7a5418,0 0 16px 4px #ffe29acc}}
+@media (prefers-reduced-motion:reduce){#app .mb{animation:none!important}#app .mb::after{display:none}}
 </style>
 </head>
 <body>
