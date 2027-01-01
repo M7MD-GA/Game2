@@ -2045,16 +2045,19 @@ function askKey(msg=''){
   const d=sheet(`<p>📥 كلمة سر الصندوق</p>${msg?`<p class="dim">${msg}</p>`:''}<input type="password" dir="ltr" autocomplete="off"><button type="button" data-ok>افتح</button>`);
   d.querySelector('[data-ok]').onclick=()=>{const v=d.querySelector('input').value.trim();if(v){fbKey(v);showInbox()}};
 }
+const newKey=d=>d.querySelector('[data-k]').onclick=()=>{fbKey('');askKey()};
+function fbFail(t){newKey(sheet(`<p>${t}</p><button type="button" data-k>🔑 غيّر كلمة السر</button>`))}
 async function showInbox(clear){
   if(!fbKey())return askKey();
   const w=sheet('<p>جاري التحميل...</p>');
   let raw;try{raw=await(await fetch(FB_URL,{method:'POST',body:JSON.stringify({key:fbKey(),clear:!!clear})})).text()}
-  catch(e){if(w.isConnected)sheet('<p>ما قدرت أوصل للصندوق، تأكد من النت</p>');return}
+  catch(e){if(w.isConnected)fbFail('ما قدرت أوصل للصندوق، تأكد من النت');return}
   if(!w.isConnected)return;
   let l;try{l=JSON.parse(raw).map(x=>{try{return JSON.parse(x)}catch(e){return{text:x}}})}catch(e){l=null}
-  if(!Array.isArray(l)){const bad=raw.trim()==='ok';if(bad)fbKey('');return bad?askKey('كلمة السر غلط'):void sheet('<p>الصندوق ما رد صح، تأكد من نشر السكربت</p>')}
+  if(!Array.isArray(l)){const bad=raw.trim()==='ok';if(bad)fbKey('');return bad?askKey('كلمة السر غلط'):void fbFail('الصندوق ما رد صح، تأكد من نشر السكربت')}
   const txt=l.map(x=>`${x.at||''} - ${x.n||'بدون اسم'}\n${x.text}${x.q?'\nالسؤال: '+x.q:''}`).join('\n\n');
-  const d=sheet(`<p>📥 الاقتراحات والشكاوي (${l.length})</p><div class="list">${l.slice().reverse().map(x=>`<div class="fbi"><small>${esc(x.n||'بدون اسم')} • ${esc(x.at||'')}</small><b>${esc(x.text||'')}</b>${x.q?`<small>السؤال: ${esc(x.q)}</small>`:''}</div>`).join('')||'<div class="fbi">ما فيه رسايل</div>'}</div><button type="button" data-r>تحديث</button><button type="button" data-c>انسخ الكل</button><button type="button" data-d>امسح الكل</button>`);
+  const d=sheet(`<p>📥 الاقتراحات والشكاوي (${l.length})</p><div class="list">${l.slice().reverse().map(x=>`<div class="fbi"><small>${esc(x.n||'بدون اسم')} • ${esc(x.at||'')}</small><b>${esc(x.text||'')}</b>${x.q?`<small>السؤال: ${esc(x.q)}</small>`:''}</div>`).join('')||'<div class="fbi">ما فيه رسايل</div>'}</div><button type="button" data-r>تحديث</button><button type="button" data-c>انسخ الكل</button><button type="button" data-d>امسح الكل</button><button type="button" data-k>🔑 غيّر كلمة السر</button>`);
+  newKey(d);
   d.querySelector('[data-r]').onclick=()=>showInbox();
   d.querySelector('[data-c]').onclick=e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='انتسخ ✔️').catch(()=>e.target.textContent='ما قدرت أنسخ');
   const del=d.querySelector('[data-d]');del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='متأكد؟ اضغط مرة ثانية';return}showInbox(true)};
