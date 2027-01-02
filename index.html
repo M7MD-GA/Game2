@@ -1358,6 +1358,7 @@ function pauseButton(fn){pauseFn=fn;document.getElementById('pz').hidden=true}
 function overlay(v,resume,home){document.getElementById('ov').hidden=!v;
   for(const [id,f] of [['res',resume],['ovb',home]]){const b=document.getElementById(id);b.style.display=f?'':'none';b.onclick=f}}
 
+const askName=v=>String(v).trim()?'لازم تكتب اسم عربي صحيح':'اكتب اسمك أول';
 function warn(t){
   document.activeElement?.blur();document.getElementById('pop')?.remove();
   const d=document.createElement('div');d.id='pop';d.setAttribute('role','alertdialog');
@@ -1409,7 +1410,7 @@ function editor(name,a,done,taken){
   app.className='';app.innerHTML='<div id="mk"></div><button id="ok">تم</button>';
   const sel=picker(document.getElementById('mk'),null,'<input id="en" maxlength="14" placeholder="اسمك بالعربي">',a,taken),en=document.getElementById('en');
   en.value=name;
-  document.getElementById('ok').onclick=()=>{const v=en.value.trim();if(!okName(v))return warn('لازم تكتب اسم عربي صحيح');done(v,sel.slice())};
+  document.getElementById('ok').onclick=()=>{const v=en.value.trim();if(!okName(v))return warn(askName(v));done(v,sel.slice())};
 }
 function countUp(){
   document.querySelectorAll('.sc[data-to]').forEach(e=>{
@@ -1511,7 +1512,7 @@ function view(m,tx,home){
   const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
     app.innerHTML='<div class="qv">'+q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button></div>';
-    document.getElementById('s').onclick=()=>tx({t:'ans',v:document.getElementById('a').value});
+    document.getElementById('s').onclick=()=>{const v=document.getElementById('a').value;if(!v.trim())return warn('اكتب جوابك أول');tx({t:'ans',v})};
   }
   if(m.t==='vote'){
     app.innerHTML='<div class="qv">'+(m.c||q||'<div class="onscreen"><i></i><b>السؤال على الشاشة الرئيسية</b><small>اقرأه واختر الجواب</small></div>')+'<div class="quad">'+m.o.map(o=>`<button data-k="${o[0]}">${esc(o[1])}</button>`).join('')+'</div></div>';
@@ -1860,7 +1861,7 @@ function host(phones,saved){
       const a=picker(document.getElementById('mk'),null,'<input id="hn" maxlength="14" placeholder="اسمك بالعربي">',redo?.av,taken());
       if(redo)document.getElementById('hn').value=redo.name;
       document.getElementById('nxt').onclick=()=>{const v=document.getElementById('hn').value.trim();
-        if(!okName(v)){warn('لازم تكتب اسم عربي صحيح');return}
+        if(!okName(v)){warn(askName(v));return}
         mine=v;local.n=v;P[v]={score:0,c:local,av:a.slice()};lobby()};
       return;
     }
@@ -2053,7 +2054,7 @@ function player(code){
   const old=store('join');$('c').value=code||old?.room||'';if(code)$('c').hidden=true;
   let pid=store('pid');if(!pid)store('pid',pid=Math.random().toString(36).slice(2));
   $('j').onclick=()=>{
-    let name=$('n').value.trim();const room=$('c').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!okName(name)){warn('لازم تكتب اسم عربي صحيح');return}if(!room)return;back.hidden=true;store('join',{room,name,pid});
+    let name=$('n').value.trim();const room=$('c').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!okName(name)){warn(askName(name));return}if(!room)return warn('اكتب رقم الغرفة');back.hidden=true;store('join',{room,name,pid});
     app.innerHTML='<p>جاري الاتصال...</p>';
     let wait;
     const fail=e=>{clearTimeout(wait);app.innerHTML=`<p>ما قدرت أتصل بالغرفة ${esc(room)}. تأكد إن الشاشة الرئيسية مفتوحة والرمز نفسه</p><p dir="ltr">${esc(e&&e.type||'timeout')}</p><button onclick="location.reload()">حاول مرة ثانية</button>`};
