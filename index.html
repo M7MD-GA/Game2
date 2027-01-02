@@ -415,9 +415,9 @@ body:has(#app.step1,#app.step2) main{max-width:1400px;width:96vw}
 @media (min-width:900px) and (min-height:500px){#ttl{width:17vh;height:17vh}}
 /* خلفية متحركة: نجوم تنساب وذرات ذهبية تطلع */
 body::before,body::after{content:'';position:fixed;z-index:-1;pointer-events:none;will-change:transform}
-body::before{inset:-160px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%23eec45a%27%20stroke-width%3D%271.5%27%3E%3Cpath%20d%3D%27M56%2056h48v48H56zM80%2046l34%2034-34%2034-34-34z%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2780%27%20r%3D%2710%27/%3E%3Cpath%20d%3D%27M0%200l14%2014M160%200l-14%2014M0%20160l14-14M160%20160l-14-14%27/%3E%3C/svg%3E") repeat;opacity:.11;animation:drift 11s linear infinite}
+body::before{inset:-160px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%23eec45a%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M60%200C60%2042%20120%2038%20120%2080C120%20122%2060%20118%2060%20160C60%20118%200%20122%200%2080C0%2038%2060%2042%2060%200Z%27/%3E%3Cpath%20d%3D%27M60%2034C60%2058%2092%2056%2092%2080C92%20104%2060%20102%2060%20126C60%20102%2028%20104%2028%2080C28%2056%2060%2058%2060%2034Z%27/%3E%3Cpath%20d%3D%27M0%20-46C0%20-22%2032%20-24%2032%200C32%2024%200%2022%200%2046M120%20-46C120%20-22%2088%20-24%2088%200C88%2024%20120%2022%20120%2046M0%20114C0%20138%2032%20136%2032%20160M120%20114C120%20138%2088%20136%2088%20160%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2780%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%270%27%20cy%3D%270%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%270%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%270%27%20cy%3D%27160%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27160%27%20r%3D%275%27/%3E%3C/svg%3E") repeat;opacity:.11;animation:drift 11s linear infinite}
 body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba(255,226,154,0.9) 0 1.6px,transparent 4.800000000000001px),radial-gradient(circle at 190px 110px,rgba(255,226,154,0.7) 0 1.1px,transparent 3.3000000000000003px),radial-gradient(circle at 95px 230px,rgba(255,226,154,0.6) 0 2.2px,transparent 6.6000000000000005px),radial-gradient(circle at 260px 300px,rgba(255,226,154,0.8) 0 1.4px,transparent 4.199999999999999px),radial-gradient(circle at 150px 350px,rgba(255,226,154,0.6) 0 1px,transparent 3px);background-size:300px 400px;animation:rise 13s linear infinite}
-@keyframes drift{to{transform:translate(160px,160px)}}
+@keyframes drift{to{transform:translate(120px,160px)}}
 @keyframes rise{to{transform:translateY(-400px)}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 /* شاشة البداية: نفس حركة الخلفية، والأزرار تلمع وتنضغط */
@@ -540,6 +540,7 @@ body:has(#app .title) #menub{display:flex}
 body[data-nav] #bar #back{grid-column:3;justify-self:end;width:52px;height:44px;padding:0;align-items:center;justify-content:center;border-radius:12px;background:#4a2c14;color:#eec45a;border:2px solid #eec45a}
 body[data-nav=back] #bar #back:not([hidden]),body[data-nav=char] #bar #back,body[data-nav=pick] #bar #back{display:flex}
 body[data-nav=room] #bar #back,body[data-nav=menu] #bar #back,body[data-nav=none] #bar #back{display:none}
+body[data-nav=tv] #bar #back{display:flex!important;opacity:.75}
 body[data-nav=char] #bar #rnd{display:flex;grid-column:1;justify-self:start;width:52px;height:44px;padding:0;align-items:center;justify-content:center;border-radius:12px;background:#4a2c14;color:#eec45a;border:2px solid #eec45a}
 body[data-nav=char] #ttl{display:none!important}
 body[data-nav=char] #bar #ct{display:block;white-space:nowrap;margin:0;font-size:24px;color:#ffe29a}
@@ -635,6 +636,14 @@ button.prs:not(:disabled),summary.prs{translate:0 4px;scale:.95;filter:brightnes
 #app .tcard .mem span{flex-direction:column;gap:2px;width:78px}
 #app .tcard .mem b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:900px) and (orientation:landscape){.tpod{align-items:stretch}#app .tcard{width:min(440px,44%)}}
+/* شاشة الربط: باركود كبير فوق والرقم تحته */
+.pair.first h2{margin:0 0 1.5vh;font-size:clamp(24px,4.5vmin,44px)}
+.pair.first #qr{padding:12px;margin:0 auto 1.5vh}
+#app .pair.first #qr img,#app .pair.first #qr canvas{width:min(46vh,70vw);height:min(46vh,70vw)}
+.pair.first p{margin:0 0 1vh;font-size:clamp(18px,3vmin,28px)}
+#app .pair.first .code{margin:0 auto 2vh;font-size:clamp(30px,6vmin,56px);width:max-content;max-width:100%;gap:8px}
+#app .pair.first .digits{gap:10px}
+#app .pair.first .digits span{flex:none;width:1.25em;max-width:none}
 </style>
 </head>
 <body>
@@ -1375,7 +1384,8 @@ const NAMES=new Set(fold('محمد احمد محمود حامد حماد حمد 
 const isName=w=>NAMES.has(w)||(/^(ال|ابو|بو|ام)/.test(w)&&NAMES.has(w.replace(/^(ال|ابو|بو|ام)/,'')))||(w.startsWith('عبدال')&&NAMES.has(w.slice(5)));
 const okName=n=>{const v=n.trim();if(!/^[\u0621-\u0652 ]{2,14}$/.test(v))return false;const w=fold(v).split(/ +/);
   return w.every((x,i)=>isName(x)||(i>0&&w[i-1]==='عبد'&&isName(x.replace(/^ال/,''))))&&!/^(عبد|ابو|بو|ام|بن|بنت|الله|الدين|الرحمن)$/.test(w.join(' '))};
-const store=(k,v)=>{try{if(v===null)sessionStorage.removeItem(k);else if(v!==undefined){sessionStorage.setItem(k,JSON.stringify(v));if(k==='host'||k==='join')localStorage.setItem('last',JSON.stringify({k,v}))}return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
+let quitting=false;
+const store=(k,v)=>{try{if(quitting&&v&&k==='host')return v;if(v===null)sessionStorage.removeItem(k);else if(v!==undefined){sessionStorage.setItem(k,JSON.stringify(v));if(k==='host'||k==='join')localStorage.setItem('last',JSON.stringify({k,v}))}return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
 let editing=false,myAv;
 
 /* ---------- الأصوات: مؤثرات مصنوعة بالكود، بدون ملفات ---------- */
@@ -2020,8 +2030,8 @@ function host(phones,saved){
     if(!phones&&!cfg.ctl){
       hideBoard();keep();ring(0);pauseButton(null);fit(false);back.hidden=false;app.className='';
       document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';document.getElementById('mine').innerHTML='';
-      app.innerHTML=`<div class="pair"><h2>اكتب هذا الرقم في جوالك</h2><div class="code">${digits(code)}</div><div id="qr"></div><p>أو امسح الباركود بكاميرا الجوال</p><button id="nophone">بدون جوال، أتحكم من هنا</button></div>`;
-      new QRCode(document.getElementById('qr'),{text:link,width:200,height:200});
+      app.innerHTML=`<div class="pair first"><h2>امسح الباركود بكاميرا الجوال</h2><div id="qr"></div><p>أو اكتب هذا الرقم في جوالك</p><div class="code">${digits(code)}</div><button id="nophone">بدون جوال، أتحكم من هنا</button></div>`;
+      new QRCode(document.getElementById('qr'),{text:link,width:480,height:480});
       document.getElementById('nophone').onclick=takeTv;
       return;
     }
@@ -2131,7 +2141,7 @@ function host(phones,saved){
     clearInterval(timer);if(phase==='reveal'||phase==='end')last='<h2>نتيجة آخر لعبة</h2>'+(cfg.teams?`<div class="tms">${teams().map(x=>`<span class="tm${x.t}">${TEAMS[x.t]}: ${x.score}</span>`).join('')}</div>`:'')+boxes();
     phase='lobby';setPause(false);lobby();return true;
   }
-  const toMenu=()=>{const go=()=>{store('host',null);sessionStorage.setItem('go','menu');history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
+  const toMenu=()=>{const go=()=>{quitting=true;store('host',null);sessionStorage.setItem('go','menu');history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
     if(on().some(n=>n!==mine))ask('تقفل الغرفة وترجع؟',go);else go();return true};
   let redo=null;
   function stepBack(){
@@ -2296,7 +2306,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tool.aw
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;sndOn();if(b.matches(TAPS))sfx('tap');b.classList.add('prs');const t=Date.now();
   const up=()=>{['pointerup','pointercancel'].forEach(k=>removeEventListener(k,up,true));setTimeout(()=>b.classList.remove('prs'),Math.max(0,130-(Date.now()-t)))};
   ['pointerup','pointercancel'].forEach(k=>addEventListener(k,up,true))},true);
-function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
+function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}quitting=true;store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
 /* طرد لاعب + اقتراح أو شكوى */
 // زر الصندوق ما يطلع إلا في جهاز دخّل كلمة السر الصح (من رابط فيه ?dev)
 const isDev=()=>{try{return localStorage.getItem('devok')==='1'}catch(e){return false}};
@@ -2417,7 +2427,7 @@ function showShare(){
 }
 function nav(){
   const q=x=>app.querySelector(x),vis=x=>!!q(x)?.offsetParent;
-  const n=q('.title')?'home':tool.hide?.()?'none':q('#nx0')?'menu':q('#mk')?'char':vis('.tk')?'pick':q('.pair')?'back':(tool.list||tool.ask)?'room':'back';
+  const n=q('.title')?'home':tool.hide?.()?'tv':q('#nx0')?'menu':q('#mk')?'char':vis('.tk')?'pick':q('.pair')?'back':(tool.list||tool.ask)?'room':'back';
   if(document.body.dataset.nav!==n)document.body.dataset.nav=n;
   // أي طريقة تسكر القائمة ترجّع اللعب
   if(menuPaused&&!document.getElementById('pop')){menuPaused=false;tool.resume?.()}
@@ -2425,6 +2435,8 @@ function nav(){
 new MutationObserver(()=>{nav();sndScan()}).observe(document.body,{childList:true,subtree:true});setInterval(nav,300);
 let inHost=false,hostBack=null;
 back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();
+  // الشاشة والتحكم من الجوال: السهم يقفل الغرفة ويرجع للشاشة الرئيسية
+  if(inHost&&tool.hide?.())return ask('تقفل الغرفة وتطلع للشاشة الرئيسية؟',leaveAll);
   if(app.querySelector('#j')){history.replaceState(null,'',location.href.split('#')[0]);return enterCode()}
   if(!inHost&&editing&&lastView&&app.querySelector('#ok')){editing=false;return view(...lastView)}
   if(!inHost&&bossPrev){const t=app.querySelector(`.ctl.picking [data-kind="${bossPrev}"]`);if(t)return t.click()}
@@ -2448,6 +2460,7 @@ addEventListener('popstate',()=>{
   history.pushState({g:1},'');
   const open=document.getElementById('dd')||document.getElementById('pop');
   if(open)return open.remove();
+  if(inHost&&tool.hide?.())return back.onclick();
   if(tool.playing?.())return tool.out();
   const prev=document.getElementById('prev');
   if(inHost&&back.hidden){if(prev&&prev.offsetParent)return prev.click();return ask('توقف وترجع؟',()=>back.onclick())}
