@@ -1399,10 +1399,10 @@ const SFX={
   question:()=>{air(0,.3,.18,400,2800);dum(.18);tak(.36);tak(.46);dum(.58,.6)},
   clue:()=>{tak(0,.4);tone(.02,560,.18,.5,'sine',900)},
   tick:n=>{tone(0,n===1?1250:900,.05,.22+.05*(5-n),'square',n===1?1000:700);if(n<=3)dum(0,.4)},
-  right:()=>{roll(0,.4);dum(.45);[523,659,784,1047].forEach((f,k)=>tone(.47+k*.09,f,.28,.3,'triangle'));air(.5,.7,.07,5000,7000)},
-  wrong:()=>{roll(0,.4);dum(.45);tone(.47,300,.22,.22,'sawtooth',240);tone(.7,220,.4,.22,'sawtooth',130)},
-  reveal:()=>{roll(0,.45);dum(.5,.8);tone(.5,392,.5,.2,'triangle');tone(.5,587,.5,.2,'triangle')},
-  score:()=>{for(let k=0;k<14;k++)tone(.6+k*.07,420+k*45,.05,.13,'square');tone(1.62,1100,.25,.25,'triangle')},
+  right:()=>{tone(0,784,.16,.45,'sine');tone(.13,1175,.45,.5,'sine');tone(.13,2350,.3,.1,'sine')},
+  wrong:()=>{tone(0,233,.2,.3,'triangle',220);tone(0,233,.2,.08,'sawtooth',220);tone(.22,165,.42,.34,'triangle',140);tone(.22,165,.42,.09,'sawtooth',140)},
+  reveal:()=>{tone(0,587,.3,.35,'sine');tone(.1,880,.4,.3,'sine')},
+  score:()=>{[659,784,988,1319].forEach((f,k)=>tone(.6+k*.13,f,.25,.32,'sine'))},
   bad:()=>{tone(0,190,.12,.22,'square',150);tone(.14,150,.2,.22,'square',110)},
   end:()=>{roll(0,1);dum(1.05,.9);tak(1.2);dum(1.35,.9);[392,523,659,784,1047].forEach((f,k)=>tone(1.4+k*.11,f,.4,.28,'triangle'));
     for(let k=0;k<70;k++)air(1.5+Math.random()*2.6,.035,.05+.09*Math.random(),1100+Math.random()*1800,1100,1.5)}
@@ -1411,17 +1411,20 @@ function sfx(k,x){if(muted()||!ac||ac.state!=='running')return;try{SFX[k](x)}cat
 addEventListener('pointerdown',sndOn,true);addEventListener('click',sndOn,true);
 const sndLabel=()=>'الصوت: '+(muted()?'مقفل':'شغّال');
 const sndBtn=d=>{const b=d.querySelector('[data-snd]');if(b)b.onclick=()=>{muted(!muted());b.textContent=sndLabel();sfx('join')}};
+// صوت الضغط بس للأزرار اللي تمشّي اللعبة، والباقي (أسهم، مشاركة، إعدادات، فئات، قوائم) ساكت
+const TAPS='#new,#cont,#h,#h2,.tk,#nxt,#j,#openTv,#go,#go2,#s,#skip,#hb,#sb button,#nx,#fresh,#ag,#ag2,.quad button,.cbox button';
 /* كل جهاز يعرف الصوت من الشاشة اللي عليه */
+// نتيجة صاحب الجهاز نفسه: جاوب صح؟ وكسب نقاط؟ (الشاشة والمنظم ما لهم جواب)
+let sndMe={ok:null,gain:0};
 let sndKey='',sndClues=0,sndSeats=0;
 function sndScan(){
   const q=x=>app.querySelector(x),t=x=>q(x)?.textContent||'',board=document.getElementById('sb'),no=document.getElementById('cnt').textContent;
-  const k=board?'sb'+board.textContent:q('.podium')?'end':q('.card.answer')?'ans'+t('.card.answer b')+t('.qbox')+t('.clues p'):q('.turn')?'turn'+no+t('.turn'):(q('.qbox')||q('.clues'))?'q'+(q('#a')||q('p.hint')&&!q('.solo')?'w':'v')+t('.qbox')+t('.clues p'):'';
+  const k=board?'sb':q('.podium')?'end':q('.card.answer')?'ans'+t('.card.answer b')+t('.qbox')+t('.clues p'):q('.turn')?'turn'+no+t('.turn'):(q('.qbox')||q('.clues'))?'q'+(q('#a')||q('p.hint')&&!q('.solo')?'w':'v')+t('.qbox')+t('.clues p'):'';
   const c=app.querySelectorAll('.clues p:not(.off)').length,seats=app.querySelectorAll('.plist .seat:not(.add)').length;
   if(k&&k!==sndKey){
-    if(k.startsWith('sb'))sfx(board.querySelector('.gain')?'score':'reveal');
+    if(k==='sb'){if(sndMe.gain)sfx('score')}
     else if(k==='end')sfx('end');
-    else if(k.startsWith('ans')){const me=inHost?store('host')?.mine:store('join')?.name;
-      sfx(!me||(inHost&&cfg.org&&store('host')?.phones)?'reveal':[...app.querySelectorAll('.card.answer .pins span')].some(x=>x.title===me)?'right':'wrong')}
+    else if(k.startsWith('ans'))sfx(sndMe.ok==null?'reveal':sndMe.ok?'right':'wrong');
     else if(k.startsWith('turn'))sfx(q('.cbox button:not(:disabled)')?'mine':'turn');
     else sfx('question');
   }else if(k.startsWith('q')&&c>sndClues&&sndClues)sfx('clue');
@@ -1570,7 +1573,7 @@ function view(m,tx,home){
   if(m.t==='bx'&&m.playing&&!m.end)return;
   // جواب غلط: نفس الصفحة والكيبورد يبقى مفتوح
   if(m.t==='write'&&m.err){const a=document.getElementById('a'),n=app.querySelector('.qv>p,.qv>.card');
-    if(a&&n){n.outerHTML=`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`;a.value='';a.focus();sfx('bad');return}}
+    if(a&&n){n.outerHTML=`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`;a.value='';a.focus();sfx(m.ty?'bad':'right');return}}
   if((m.t==='wait'||m.t==='ctl')&&m.a&&!editing)myAv=m.a.slice();
   const O=document.getElementById('others'),C=document.getElementById('cnt');
   if(m.t==='st'){C.textContent=m.c;O.innerHTML=m.h;document.getElementById('mine').hidden=!!m.h;return}
@@ -1621,11 +1624,11 @@ function view(m,tx,home){
     document.getElementById('ed').onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v});view({...m,n:v,a,ps:m.ps.map(q=>q[0]===m.n?[v,a,q[2],q[3]]:q)},tx,home)},m.ps.filter(q=>q[0]!==m.n).map(q=>q[1][0]))};
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   }
-  if(m.t==='board')return showBoard(m.h);
+  if(m.t==='board'){sndMe.gain=m.g;return showBoard(m.h)}
   if(m.t!=='pause')hideBoard();
   if(m.t==='host'){editing=false;app.innerHTML=`<h1>شوف الشاشة الكبيرة 👀</h1><button type="button" id="hb">${m.b==='next'?'التالي':'أظهر النتيجة'}</button>`;
     document.getElementById('hb').onclick=e=>{e.currentTarget.disabled=true;tx({t:'step',v:m.b})};return}
-  if(m.t==='res'){app.innerHTML=m.h;app.querySelectorAll('img[data-cat]').forEach(x=>x.src=IMG[x.dataset.cat])}
+  if(m.t==='res'){sndMe.ok=m.ok;app.innerHTML=m.h;app.querySelectorAll('img[data-cat]').forEach(x=>x.src=IMG[x.dataset.cat])}
   const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
     app.innerHTML='<div class="qv">'+q+(m.err?`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`:`<p>${m.ty?'اكتب الجواب الصحيح بسرعة':'اكتب جواب غلط بس مقنع'}</p>`)+'<input id="a" maxlength="40"><button id="s">أرسل</button></div>';
@@ -1813,6 +1816,7 @@ function host(phones,saved){
   const P={};let phase='lobby',qs=[],i=0,opts=[],left=0,total=1,timer,paused=false;
   const link=location.href.split('#')[0]+'#'+code;
   // وضع المنظم: صاحب الغرفة يدير بدون ما يلعب، فما ينحسب من اللاعبين
+  const rightNow=n=>phase==='reveal'&&!!opts&&P[n].vote!=null&&norm(opts[P[n].vote]?.text||'')===norm(qs[i][1]);
   const org=()=>phones&&!!cfg.org&&!!mine;
   const names=()=>Object.keys(P).filter(n=>!(org()&&n===mine));
   // وضع الفرق: اللي ما له فريق يروح للفريق الأقل
@@ -1999,9 +2003,9 @@ function host(phones,saved){
   }
   function sync(n){
     const p=P[n];
-    if(scoring&&phones)return send(n,{t:'board',h:boardH});
+    if(scoring&&phones)return send(n,{t:'board',h:boardH,g:P[n].gain||0});
     if(phase==='pick')return send(n,turnMsg(n));
-    if(n!==mine&&(phase==='end'||(phones&&phase==='reveal')))return send(n,{t:'res',run:phase!=='end',h:resH});
+    if(n!==mine&&(phase==='end'||(phones&&phase==='reveal')))return send(n,{t:'res',run:phase!=='end',h:resH,ok:rightNow(n)});
     if(p.out&&(phase==='write'||phase==='vote'))send(n,{t:'msg',run:1,v:'انحرمت من هذي الجولة لأنك طلعت من اللعبة'});
     else if(phase==='write'&&!p.ans)send(n,{t:'write',ty:cfg.kind==='type',run:1,q:Q(),left,total});
     else if(phase==='vote'&&p.vote==null)send(n,{t:'vote',run:1,left,total,q:cfg.kind==='secret'?'':Q(),c:cfg.kind==='secret'&&phones?clues():'',o:opts.map((o,k)=>[k,o.text,o.by.includes(n)]).filter(x=>!x[2])});
@@ -2187,8 +2191,9 @@ function host(phones,saved){
     const h=tl?tl.map(x=>`<div class="sr ts tm${x.t}"><div class="sm"><div class="sn"><b>${TEAMS[x.t]}</b>${x.gain?`<em class="gain">+${x.gain}</em>`:''}<span class="sc" data-from="${x.score-x.gain}" data-to="${x.score}">${x.score}</span></div><div class="bar"><i style="width:${pc(x.score-x.gain)}%" data-w="${pc(x.score)}"></i></div><div class="mem">${x.l.map(n=>`<span>${av(P[n].av,32)}<b>${esc(n)}</b><small dir="ltr">+${P[n].gain||0}</small></span>`).join('')}</div></div></div>`).join(''):names().sort((a,b)=>P[b].score-P[a].score).map(n=>{const g=P[n].gain||0,v=P[n].score;
       return`<div class="sr">${av(P[n].av,48)}<div class="sm"><div class="sn"><b>${esc(n)}</b>${g?`<em class="gain">+${g}</em>`:''}<span class="sc" data-from="${v-g}" data-to="${v}">${v}</span></div><div class="bar"><i style="width:${pc(v-g)}%" data-w="${pc(v)}"></i></div></div></div>`}).join('');
     boardH=h;const go=()=>{scoring=null;hideBoard();next()};nextFn=go;left=total=0;
+    sndMe.gain=phones&&!org()?P[mine].gain||0:Math.max(0,...names().map(n=>P[n].gain||0));
     showBoard(h,phones||cfg.ctl!=='phone'?go:null);
-    if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));else bossStep();
+    if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h,g:P[n].gain||0}));else bossStep();
   }
   function status(){
     const run=phase==='write'||phase==='vote';
@@ -2213,6 +2218,7 @@ function host(phones,saved){
     if(phase==='write'||phase==='vote')h+=boxes();
     if(phase==='end')ring(0);pauseButton(null);
     if(phase==='reveal')h=`<div class="qv">${h}</div>`;
+    sndMe.ok=phones&&!org()?rightNow(mine):null;
     app.innerHTML=resH=h;
     app.querySelectorAll('img[data-cat]').forEach(x=>x.src=IMG[x.dataset.cat]);
     hideBoard();
@@ -2220,7 +2226,7 @@ function host(phones,saved){
     if(phase==='reveal'&&(phones||cfg.ctl!=='phone')){const dk=app.querySelector('.dock');dk.classList.remove('empty');dk.insertAdjacentHTML('beforeend','<button type="button" id="skip">أظهر النتيجة</button>');
       document.getElementById('skip').onclick=()=>{if(phase==='reveal'&&!scoring&&!paused)showFn()}}
     setTimeout(()=>fit(true));
-    if(phones&&phase==='reveal'||phase==='end'){names().forEach(n=>n!==mine&&send(n,{t:'res',run:phase!=='end',h}));document.getElementById('mine').hidden=true}
+    if(phones&&phase==='reveal'||phase==='end'){names().forEach(n=>n!==mine&&send(n,{t:'res',run:phase!=='end',h,ok:rightNow(n)}));document.getElementById('mine').hidden=true}
     if(phase==='end')app.insertAdjacentHTML('beforeend','<button id="nx">تكملة</button><button id="fresh">من جديد</button>');
     if(phase==='end'&&!phones&&cfg.ctl==='phone')app.querySelectorAll('#nx,#fresh').forEach(x=>x.style.display='none');
     pauseButton(phase==='end'||(!phones&&cfg.tv!=='host')?null:()=>setPause(true,phones?mine:null));
@@ -2287,7 +2293,7 @@ let leaveRoom=null,bossPrev='';
 // طلع من اللعبة والسؤال قدامه: نبلّغ الغرفة، وهي تقرر إذا الخيار شغّال
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tool.away&&app.querySelector('#a,.quad'))tool.away(Date.now())}else setTimeout(()=>store('away',null),1500)});
 /* الزر ينزل وقت الضغط ويبقى لحظة عشان يبان حتى بالضغطة السريعة */
-addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;sndOn();sfx('tap');b.classList.add('prs');const t=Date.now();
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;sndOn();if(b.matches(TAPS))sfx('tap');b.classList.add('prs');const t=Date.now();
   const up=()=>{['pointerup','pointercancel'].forEach(k=>removeEventListener(k,up,true));setTimeout(()=>b.classList.remove('prs'),Math.max(0,130-(Date.now()-t)))};
   ['pointerup','pointercancel'].forEach(k=>addEventListener(k,up,true))},true);
 function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
