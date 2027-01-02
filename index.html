@@ -1712,7 +1712,7 @@ function host(phones,saved){
   }
   const addFb=(n,v)=>saveFb({n:String(n||'').slice(0,30),text:String(v).slice(0,300),q:phase!=='lobby'&&qs[i]?`${qs[i][0]} (${qs[i][1]})`:''});
   tool.fb=(v,n)=>addFb(n||mine,v);tool.link=()=>link;tool.playing=()=>phase!=='lobby';tool.resume=()=>setPause(false);
-  tool.out=()=>toMenu();tool.toLobby=()=>ask('توقف اللعبة وترجع للوبي؟',toLobby);tool.list=kickable;tool.kick=kick;tool.hide=()=>!phones&&cfg.ctl==='phone';
+  tool.out=()=>ask('توقف اللعبة وترجع للغرفة؟',toLobby);tool.list=kickable;tool.kick=kick;tool.hide=()=>!phones&&cfg.ctl==='phone';
   function receive(c,m){
     if(m.t==='fb'){if(c.n||c===bossC)addFb(m.n||c.n||'المقدّم',m.v);return}
     if(m.t==='who'||m.t==='kick'){if(!phones&&c===bossC&&cfg.ctl==='phone'){if(m.t==='kick')kick(m.n);else c.send({t:'who',ps:names().filter(n=>P[n].c!==bossC)})}return}
@@ -2049,7 +2049,7 @@ function player(code){
       let out=false;
       tool.fb=(v,n)=>c.send({t:'fb',v,n});let live=false;
       tool.link=()=>location.href.split('#')[0]+'#'+room;tool.playing=()=>live;tool.resume=()=>c.send({t:'pause',v:false});
-      tool.out=()=>ask('تطلع من الغرفة؟',leaveAll);tool.toLobby=null;tool.isBoss=false;tool.ask=()=>c.send({t:'who'});
+      tool.out=()=>tool.isBoss?ask('توقف اللعبة وترجع للغرفة؟',()=>c.send({t:'home'})):ask('تطلع من الغرفة؟',()=>{c.send({t:'pause',v:false});leaveAll()});tool.isBoss=false;tool.ask=()=>c.send({t:'who'});
       c.on('data',m=>{
         if(out)return;
         if(m.t==='who')return showKick(m.ps,n=>c.send({t:'kick',n}));
@@ -2169,16 +2169,17 @@ function roomMenu(){
   if(live&&!menuPaused&&pauseFn&&document.getElementById('ov').hidden){menuPaused=true;pauseFn()}
   const b=(k,t,c='')=>`<button type="button" data-${k} class="${c}">${t}</button>`;
   const d=sheet((tool.link?b('share','مشاركة','corner share'):'')+`<p class="mt">القائمة</p>`+(live?b('rep','تبليغ عن سؤال'):'')+(boss?b('kick','طرد لاعب'):'')+
-    (live&&tool.toLobby?b('lob','رجوع للوبي'):'')+(live?b('out','الخروج من الغرفة','red'):b('prev',tool.ask&&!tool.isBoss?'الخروج من الغرفة':'رجوع','red')));
+    (live?b('out',!tool.ask||tool.isBoss?'رجوع':'الخروج من الغرفة','red'):b('prev',tool.ask&&!tool.isBoss?'الخروج من الغرفة':'رجوع','red')));
   d.classList.add('room');
   const x=d.querySelector('[data-x]');x.textContent='✖';x.className='corner x';x.setAttribute('aria-label','إغلاق');
   const on=(k,f)=>{const e=d.querySelector(`[data-${k}]`);if(e)e.onclick=f};
   on('share',showShare);
   on('rep',()=>showFb('تبليغ عن سؤال'));
   on('kick',()=>tool.ask?tool.ask():showKick(tool.list()||[],tool.kick));
-  on('lob',()=>{d.remove();tool.toLobby()});
   on('out',()=>{d.remove();tool.out()});
-  on('prev',()=>{d.remove();const p=document.getElementById('prev');if(back.hidden&&p)p.click();else back.onclick?.()});
+  on('prev',()=>{d.remove();const go=()=>{const p=document.getElementById('prev');if(back.hidden&&p)p.click();else back.onclick?.()};
+    // اللاعب العادي يطلع له التأكيد من زر الرجوع نفسه
+    if(tool.ask&&!tool.isBoss)go();else ask('ترجع للصفحة اللي قبل؟',go)});
 }
 function showShare(){
   const link=tool.link();
