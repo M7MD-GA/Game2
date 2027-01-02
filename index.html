@@ -2322,7 +2322,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tool.aw
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;sndOn();if(b.matches(TAPS))sfx('tap');b.classList.add('prs');const t=Date.now();
   const up=()=>{['pointerup','pointercancel'].forEach(k=>removeEventListener(k,up,true));setTimeout(()=>b.classList.remove('prs'),Math.max(0,130-(Date.now()-t)))};
   ['pointerup','pointercancel'].forEach(k=>addEventListener(k,up,true))},true);
-function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}quitting=true;store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
+function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}quitting=true;store('host',null);store('join',null);sessionStorage.setItem('go','home');history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
 /* طرد لاعب + اقتراح أو شكوى */
 // زر الصندوق ما يطلع إلا في جهاز دخّل كلمة السر الصح (من رابط فيه ?dev)
 const isDev=()=>{try{return localStorage.getItem('devok')==='1'}catch(e){return false}};
@@ -2461,6 +2461,7 @@ back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();
   if(atMenu)return leave();
   ask(inHost?'ترجع للبداية؟':'تطلع من الغرفة؟',leave)};
 let atMenu=false;
+function isBig(){return Math.min(screen.width,screen.height)>=600||(screen.width>screen.height&&screen.width>=900&&!navigator.maxTouchPoints)}
 /* زر أو سحبة الرجوع في الجوال: ترجع خطوة داخل اللعبة وآخرها شاشة البداية */
 const atStart=()=>!!app.querySelector('.title');
 const guard=()=>{if(!atStart()&&!history.state?.g)history.pushState({g:1},'')};
@@ -2488,14 +2489,17 @@ if(location.protocol!=='https:'||!window.Peer){
 else if(store('host')&&!location.hash){const sv=store('host');inHost=true;back.hidden=false;host(sv.phones,sv)}
 else if(store('join')&&!location.hash){back.hidden=false;player('')}
 else if(location.hash.length>1){back.hidden=false;player(location.hash.slice(1))}
+else if(sessionStorage.getItem('go')==='home'){sessionStorage.removeItem('go');start()}
 else if(sessionStorage.getItem('go')){sessionStorage.removeItem('go');menu()}
+// تابلت أو شاشة كبيرة: تفتح الغرفة على طول، والباقي كله من الجوال
+else if(isBig()&&!/[?&]dev/.test(location.search)){atMenu=false;inHost=true;back.hidden=false;host(false);stayOn()}
 else start();
 function menu(){
   atMenu=true;back.hidden=false;
   app.innerHTML=`<h1 class="brand">مسابقة أهل البيت</h1><div class="newg"><div class="rib">لعبة جديدة</div><button type="button" id="nx0" aria-label="إغلاق">✖</button><div class="two"><button type="button" class="mc a" id="h"><b>على الشاشة</b><svg viewBox='0 0 130 100' fill='#ffe29a'><rect x='28' y='4' width='74' height='42' rx='5' fill='#1f130a' stroke='#ffe29a' stroke-width='3'/><path d='M65 13l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/><g transform='translate(6 54)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/></g><g transform='translate(36 54)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/></g><g transform='translate(66 54)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/></g><g transform='translate(96 54)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/></g><rect x='2' y='86' width='126' height='10' rx='5'/></svg><span>اربط الشاشة، والكل يلعب من جواله</span></button><button type="button" class="mc b" id="h2"><b>بالجوالات</b><svg viewBox='0 0 130 100' fill='#ffe29a'><g transform='translate(24 8)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/><rect x='18' y='22' width='8' height='13' rx='2' fill='#5ee0b0'/></g><g transform='translate(76 8)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/><rect x='18' y='22' width='8' height='13' rx='2' fill='#5ee0b0'/></g><g transform='translate(24 56)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/><rect x='18' y='22' width='8' height='13' rx='2' fill='#5ee0b0'/></g><g transform='translate(76 56)'><circle cx='14' cy='10' r='9'/><path d='M0 36q0-16 14-16t14 16z'/><rect x='18' y='22' width='8' height='13' rx='2' fill='#5ee0b0'/></g></svg><span>كل واحد يلعب على جواله</span></button></div></div>`;
   document.getElementById('nx0').onclick=()=>back.onclick();
   document.getElementById('h').onclick=()=>{atMenu=false;back.hidden=false;
-    if(Math.min(screen.width,screen.height)>=600){inHost=true;host(false)}else enterCode()};
+    if(isBig()){inHost=true;host(false)}else enterCode()};
   document.getElementById('h2').onclick=()=>{atMenu=false;inHost=true;back.hidden=false;host(true)};
 }
 function enterCode(any){
