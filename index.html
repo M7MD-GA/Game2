@@ -1349,11 +1349,64 @@ const okName=n=>{const v=n.trim();if(!/^[\u0621-\u0652 ]{2,14}$/.test(v))return 
 const store=(k,v)=>{try{if(v===null)sessionStorage.removeItem(k);else if(v!==undefined){sessionStorage.setItem(k,JSON.stringify(v));if(k==='host'||k==='join')localStorage.setItem('last',JSON.stringify({k,v}))}return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
 let editing=false,myAv;
 
+/* ---------- الأصوات: مؤثرات مصنوعة بالكود، بدون ملفات ---------- */
+let ac=null,bus=null;
+const muted=v=>{try{if(v!==undefined)localStorage.setItem('mute',v?'1':'0');return localStorage.getItem('mute')==='1'}catch(e){return false}};
+function sndBus(){const c=ac.createDynamicsCompressor();bus=ac.createGain();bus.gain.value=.8;bus.connect(c);c.connect(ac.destination)}
+function sndOn(){try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();sndBus()}if(ac.state!=='running')ac.resume()}catch(e){}}
+// نغمة قصيرة، وصوت هواء، وضربة طبل
+function tone(at,f,d,v=.3,type='sine',f2=f){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.02)}
+function air(at,d,v=.2,f=1200,f2=f,q=1){const n=Math.ceil(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;s.buffer=b;l.type='bandpass';l.Q.value=q;l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.05,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(l);l.connect(g);g.connect(bus);s.start(t)}
+const dum=(at,v=.7)=>{tone(at,150,.28,v,'sine',48);air(at,.04,v*.25,500)},tak=(at,v=.35)=>{air(at,.06,v,2600,1800,2);tone(at,420,.05,v*.5,'triangle',260)};
+const roll=(at,d)=>{const n=Math.round(d/.055);for(let k=0;k<n;k++)tak(at+k*.055,.08+.22*k/n)};
+const SFX={
+  tap:()=>tone(0,520,.08,.5,'triangle',330),
+  join:()=>{tone(0,420,.09,.25,'sine',760);tone(.09,640,.12,.25,'sine',980)},
+  turn:()=>{air(0,.25,.15,500,2200);dum(.12,.5);tak(.3)},
+  mine:()=>{dum(0);tak(.16);dum(.28);tone(.4,523,.14,.25,'triangle');tone(.52,784,.24,.28,'triangle')},
+  question:()=>{air(0,.3,.18,400,2800);dum(.18);tak(.36);tak(.46);dum(.58,.6)},
+  clue:()=>{tak(0,.4);tone(.02,560,.18,.5,'sine',900)},
+  tick:n=>{tone(0,n===1?1250:900,.05,.22+.05*(5-n),'square',n===1?1000:700);if(n<=3)dum(0,.4)},
+  right:()=>{roll(0,.4);dum(.45);[523,659,784,1047].forEach((f,k)=>tone(.47+k*.09,f,.28,.3,'triangle'));air(.5,.7,.07,5000,7000)},
+  wrong:()=>{roll(0,.4);dum(.45);tone(.47,300,.22,.22,'sawtooth',240);tone(.7,220,.4,.22,'sawtooth',130)},
+  reveal:()=>{roll(0,.45);dum(.5,.8);tone(.5,392,.5,.2,'triangle');tone(.5,587,.5,.2,'triangle')},
+  score:()=>{for(let k=0;k<14;k++)tone(.6+k*.07,420+k*45,.05,.13,'square');tone(1.62,1100,.25,.25,'triangle')},
+  bad:()=>{tone(0,190,.12,.22,'square',150);tone(.14,150,.2,.22,'square',110)},
+  end:()=>{roll(0,1);dum(1.05,.9);tak(1.2);dum(1.35,.9);[392,523,659,784,1047].forEach((f,k)=>tone(1.4+k*.11,f,.4,.28,'triangle'));
+    for(let k=0;k<70;k++)air(1.5+Math.random()*2.6,.035,.05+.09*Math.random(),1100+Math.random()*1800,1100,1.5)}
+};
+function sfx(k,x){if(muted()||!ac||ac.state!=='running')return;try{SFX[k](x)}catch(e){}}
+addEventListener('pointerdown',sndOn,true);addEventListener('click',sndOn,true);
+const sndLabel=()=>'الصوت: '+(muted()?'مقفل':'شغّال');
+const sndBtn=d=>{const b=d.querySelector('[data-snd]');if(b)b.onclick=()=>{muted(!muted());b.textContent=sndLabel();sfx('join')}};
+/* كل جهاز يعرف الصوت من الشاشة اللي عليه */
+let sndKey='',sndClues=0,sndSeats=0;
+function sndScan(){
+  const q=x=>app.querySelector(x),t=x=>q(x)?.textContent||'',board=document.getElementById('sb'),no=document.getElementById('cnt').textContent;
+  const k=board?'sb'+board.textContent:q('.podium')?'end':q('.card.answer')?'ans'+t('.card.answer b')+t('.qbox')+t('.clues p'):q('.turn')?'turn'+no+t('.turn'):(q('.qbox')||q('.clues'))?'q'+(q('#a')||q('p.hint')&&!q('.solo')?'w':'v')+t('.qbox')+t('.clues p'):'';
+  const c=app.querySelectorAll('.clues p:not(.off)').length,seats=app.querySelectorAll('.plist .seat:not(.add)').length;
+  if(k&&k!==sndKey){
+    if(k.startsWith('sb'))sfx(board.querySelector('.gain')?'score':'reveal');
+    else if(k==='end')sfx('end');
+    else if(k.startsWith('ans')){const me=inHost?store('host')?.mine:store('join')?.name;
+      sfx(!me?'reveal':[...app.querySelectorAll('.card.answer .pins span')].some(x=>x.title===me)?'right':'wrong')}
+    else if(k.startsWith('turn'))sfx(q('.cbox button:not(:disabled)')?'mine':'turn');
+    else sfx('question');
+  }else if(k.startsWith('q')&&c>sndClues&&sndClues)sfx('clue');
+  if(seats>sndSeats&&sndSeats)sfx('join');
+  if(k)sndKey=k;else if(seats)sndKey='';
+  sndClues=c;sndSeats=seats;
+}
 let ringT;
 function ring(left,total){
   clearInterval(ringT);const e=document.getElementById('ring');e.hidden=!left;document.getElementById('sec').hidden=!left;if(!left)return;
   const end=Date.now()+left*1000,sec=document.getElementById('sec');
-  const step=()=>{const ms=Math.max(0,end-Date.now()),x=ms/10/total,n=Math.ceil(ms/1000);sec.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');e.style.setProperty('--p',x+'%');if(!x)clearInterval(ringT)};
+  let was=0;
+  // الدقات لمن السؤال قدامه: في اللعب على الشاشة تطلع من الشاشة بس
+  const step=()=>{const ms=Math.max(0,end-Date.now()),x=ms/10/total,n=Math.ceil(ms/1000);if(n!==was){if(was&&n>0&&n<=5&&(inHost||app.querySelector('.qbox,.clues')))sfx('tick',n);was=n}sec.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');e.style.setProperty('--p',x+'%');if(!x)clearInterval(ringT)};
   step();ringT=setInterval(step,100);
 }
 const box=(n,a,extra='',w=0,dim=false)=>`<div class="pl${dim?' dim':''}">${av(a,72)}<b>${esc(n)}</b>${w?`<small>🏆 ${w}</small>`:''}${extra}</div>`;
@@ -1481,7 +1534,7 @@ function view(m,tx,home){
   if(m.t==='bx'&&m.playing&&!m.end)return;
   // جواب غلط: نفس الصفحة والكيبورد يبقى مفتوح
   if(m.t==='write'&&m.err){const a=document.getElementById('a'),n=app.querySelector('.qv>p,.qv>.card');
-    if(a&&n){n.outerHTML=`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`;a.value='';a.focus();return}}
+    if(a&&n){n.outerHTML=`<div class="card ${m.ty?'':'ok'}">${m.ty?'❌':'🎉✅'} ${esc(m.err)}</div>`;a.value='';a.focus();sfx('bad');return}}
   if((m.t==='wait'||m.t==='ctl')&&m.a&&!editing)myAv=m.a.slice();
   const O=document.getElementById('others'),C=document.getElementById('cnt');
   if(m.t==='st'){C.textContent=m.c;O.innerHTML=m.h;document.getElementById('mine').hidden=!!m.h;return}
@@ -2163,7 +2216,7 @@ new MutationObserver(refit).observe(document.body,{childList:true,subtree:true})
 const $app=document.getElementById('app');$app.addEventListener('animationend',e=>{if(e.target.matches('.dock,.answer'))refit()});
 let leaveRoom=null,bossPrev='';
 /* الزر ينزل وقت الضغط ويبقى لحظة عشان يبان حتى بالضغطة السريعة */
-addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;b.classList.add('prs');const t=Date.now();
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;sndOn();sfx('tap');b.classList.add('prs');const t=Date.now();
   const up=()=>{['pointerup','pointercancel'].forEach(k=>removeEventListener(k,up,true));setTimeout(()=>b.classList.remove('prs'),Math.max(0,130-(Date.now()-t)))};
   ['pointerup','pointercancel'].forEach(k=>addEventListener(k,up,true))},true);
 function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}store('host',null);store('join',null);history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
@@ -2190,7 +2243,7 @@ function showKick(ps,kick){
 }
 /* قائمة الصفحة الأولى ☰ */
 function showMenu(){
-  const d=sheet(`<p>القائمة</p><button type="button" data-how>شرح اللعبة</button><button type="button" data-con>تواصل معنا</button><button type="button" data-join>انضم لفريقنا</button>${isDev()?'<button type="button" data-in>صندوق الاقتراحات</button>':''}`);
+  const d=sheet(`<p>القائمة</p><button type="button" data-how>شرح اللعبة</button><button type="button" data-con>تواصل معنا</button><button type="button" data-join>انضم لفريقنا</button><button type="button" data-snd>${sndLabel()}</button>${isDev()?'<button type="button" data-in>صندوق الاقتراحات</button>':''}`);sndBtn(d);
   d.querySelector('[data-how]').onclick=showHow;
   d.querySelector('[data-con]').onclick=()=>showReach('تواصل معنا','عندك سؤال أو فكرة؟ اكتب لنا','اكتب رسالتك');
   d.querySelector('[data-join]').onclick=()=>showReach('انضم لفريقنا','تبغى تساعدنا في الأسئلة أو التصميم؟','وش تقدر تساعد فيه؟');
@@ -2255,9 +2308,9 @@ function roomMenu(){
   const live=!!tool.playing?.(),boss=!!(tool.ask?tool.isBoss:tool.list?.());
   if(live&&!menuPaused&&pauseFn&&document.getElementById('ov').hidden){menuPaused=true;pauseFn()}
   const b=(k,t,c='')=>`<button type="button" data-${k} class="${c}">${t}</button>`;
-  const d=sheet((tool.link?b('share','مشاركة','corner share'):'')+`<p class="mt">القائمة</p>`+(live?b('rep','تبليغ عن سؤال'):'')+(boss?b('kick','طرد لاعب'):'')+
+  const d=sheet((tool.link?b('share','مشاركة','corner share'):'')+`<p class="mt">القائمة</p>`+(live?b('rep','تبليغ عن سؤال'):'')+(boss?b('kick','طرد لاعب'):'')+b('snd',sndLabel())+
     (live?b('out',!tool.ask||tool.isBoss?'رجوع':'الخروج من الغرفة','red'):b('prev',tool.ask&&!tool.isBoss?'الخروج من الغرفة':'رجوع','red')));
-  d.classList.add('room');
+  d.classList.add('room');sndBtn(d);
   const x=d.querySelector('[data-x]');x.textContent='✖';x.className='corner x';x.setAttribute('aria-label','إغلاق');
   const on=(k,f)=>{const e=d.querySelector(`[data-${k}]`);if(e)e.onclick=f};
   on('share',showShare);
@@ -2291,7 +2344,7 @@ function nav(){
   // أي طريقة تسكر القائمة ترجّع اللعب
   if(menuPaused&&!document.getElementById('pop')){menuPaused=false;tool.resume?.()}
 }
-new MutationObserver(nav).observe(document.body,{childList:true,subtree:true});setInterval(nav,300);
+new MutationObserver(()=>{nav();sndScan()}).observe(document.body,{childList:true,subtree:true});setInterval(nav,300);
 let inHost=false,hostBack=null;
 back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();
   if(app.querySelector('#j')){history.replaceState(null,'',location.href.split('#')[0]);return enterCode()}
