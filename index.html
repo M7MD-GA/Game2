@@ -588,6 +588,7 @@ button.prs:not(:disabled),summary.prs{translate:0 4px;scale:.95;filter:brightnes
 #app #nx,#app #fresh{display:block;width:100%;max-width:420px;margin:10px auto 0}
 /* الشاشة العريضة: الأول في النص والثاني والثالث جنبه */
 @media (min-width:900px) and (orientation:landscape){.podium{max-width:1100px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:20px}.fc.win{width:300px}.duo{display:contents}.duo .fc{width:230px}.duo .r2{order:-1}.fc.mini{width:150px}#app #nx,#app #fresh{display:inline-block;width:260px;margin:12px 8px}}
+#pop .eg{display:block;margin-top:10px;font-size:.75em;font-weight:400;opacity:.8}
 </style>
 </head>
 <body>
@@ -1358,7 +1359,7 @@ function pauseButton(fn){pauseFn=fn;document.getElementById('pz').hidden=true}
 function overlay(v,resume,home){document.getElementById('ov').hidden=!v;
   for(const [id,f] of [['res',resume],['ovb',home]]){const b=document.getElementById(id);b.style.display=f?'':'none';b.onclick=f}}
 
-const askName=v=>String(v).trim()?'لازم تكتب اسم عربي صحيح':'اكتب اسمك أول';
+const askName=v=>String(v).trim()?'لازم تكتب اسم عربي صحيح':'اكتب اسمك بالعربي، أو لقب<small class="eg">مثل: محمد، القائد، الملك، الملاكم</small>';
 function warn(t){
   document.activeElement?.blur();document.getElementById('pop')?.remove();
   const d=document.createElement('div');d.id='pop';d.setAttribute('role','alertdialog');
