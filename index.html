@@ -506,17 +506,24 @@ body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba
 #app .card.answer b{font-size:clamp(24px,5vh,44px)}
 #app .card.answer>img{height:min(26vh,240px);width:auto;border-radius:12px;border:4px solid #fff}
 #app .qv .tab{display:table;margin:8px auto 0}
-#app #skip{display:block;width:100%;max-width:420px;margin:8px auto 0;font-size:22px;padding:14px}
+#app #skip{display:block;width:auto;min-width:170px;margin:10px auto 0;min-height:0;font-size:17px;padding:8px 24px;border-radius:30px}
 #app .dock{width:100%;max-width:760px;margin:14px auto 0;padding:10px;border:3px solid #c99a3b;border-radius:20px;background:linear-gradient(#7a2b2b,#4a1414);animation:dockUp .35s ease-out}
 #app .dock.empty{display:none}
-#app .dock .ans{gap:8px}
-#app .dock .ans .card{margin:0;min-height:56px}
+/* الإجابات الغلط فوق بعض بنفس الحجم */
+#app .qv .dock .ans{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;width:100%;max-width:none}
+#app .dock .ans .card{margin:0;width:100%;max-width:420px;align-self:center;flex:none;height:56px;min-height:0;padding:4px 10px;display:flex;flex-direction:row;align-items:center;gap:8px;overflow:hidden}
+#app .dock .ans .card .txt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.3;white-space:nowrap;overflow:hidden}
+#app .dock .ans .card .txt span,#app .dock .ans .card .txt small{overflow:hidden;text-overflow:ellipsis}
+#app .dock .ans .card .pins{position:static;flex:none;max-width:50%}
+#app .dock .ans .card .pins span{width:40px;height:40px;flex:none}
 #app .qv .card.answer{animation:flyUp .6s cubic-bezier(.2,.9,.3,1.15) both}
 #app.enter>.qv{animation:fade .32s ease-out}
+/* الكروت تنزل وتطلع والزر يبقى ثابت */
+@media (max-width:700px) and (orientation:portrait){#app .qv .dock:not(.empty){display:flex;flex-direction:column;overflow:hidden}#app .qv .dock .ans{overflow:auto;min-height:0}#app .qv .dock #skip{flex:none}}
 @keyframes dockUp{from{translate:0 100%;opacity:0}}
 @keyframes flyUp{from{translate:0 45vh;scale:.55;opacity:.3}}
 /* بالجوال: اللوحة لاصقة تحت */
-@media (max-width:700px) and (orientation:portrait){#app .qv .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;max-width:none;max-height:46vh;overflow:auto;border-radius:22px 22px 0 0;border-width:3px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}}
+@media (max-width:700px) and (orientation:portrait){#app .qv .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;max-width:none;max-height:50vh;overflow:auto;border-radius:22px 22px 0 0;border-width:3px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}}
 @media (min-width:900px) and (min-height:500px){#app .turn{width:min(760px,80vw);max-width:none}#app .turn>img{width:20vh}#app .turn h2{font-size:4vh;margin:.5vh 0}#app .cbox button{font-size:3.4vh;padding:1.4vh}}
 /* أزرار الاقتراحات والطرد */
 #pop.sheet{z-index:60}
@@ -1479,8 +1486,10 @@ function view(m,tx,home){
     document.getElementById('ed').onclick=()=>{editing=true;editor(m.n,m.a,(v,a)=>{editing=false;tx({t:'av',av:a,name:v});view({...m,n:v,a,ps:m.ps.map(q=>q[0]===m.n?[v,a,q[2]]:q)},tx,home)},m.ps.filter(q=>q[0]!==m.n).map(q=>q[1][0]))};
     if(window.QRCode)new QRCode(document.getElementById('qr'),{text:m.link,width:180,height:180});
   }
-  if(m.t==='board')return showBoard(m.h,false);
+  if(m.t==='board')return showBoard(m.h);
   if(m.t!=='pause')hideBoard();
+  if(m.t==='host'){editing=false;app.innerHTML=`<h1>شوف الشاشة الكبيرة 👀</h1><button type="button" id="hb">${m.b==='next'?'التالي':'أظهر النتيجة'}</button>`;
+    document.getElementById('hb').onclick=e=>{e.currentTarget.disabled=true;tx({t:'step',v:m.b})};return}
   if(m.t==='res'){app.innerHTML=m.h;app.querySelectorAll('img[data-cat]').forEach(x=>x.src=IMG[x.dataset.cat])}
   const q=m.q?`<h2 class="qbox">${esc(m.q)}</h2>`:'';
   if(m.t==='write'){
@@ -1723,14 +1732,14 @@ function host(phones,saved){
       const n=String(m.name).slice(0,14);
       if(!phones&&m.pid&&!cfg.boss&&!cfg.ctl)cfg.boss=m.pid;
       const isBoss=!phones&&!!m.pid&&m.pid===cfg.boss;
-      if(isBoss){bossC=c;if(cfg.play===false){if(phase==='lobby')lobby();else draw();return}}
+      if(isBoss){bossC=c;if(cfg.play===false){if(phase==='lobby')lobby();else if(scoring)bossStep();else draw();return}}
       if(!P[n]&&names().length>=(phase==='lobby'?cfg.need:Math.max(cfg.need,8))){const gone=phase==='lobby'&&names().find(k=>k!==mine&&!P[k].c.open);if(!gone)return c.send({t:'msg',v:'الغرفة مكتملة'});delete P[gone]}
       if(P[n]&&P[n].c.open&&P[n].c!==c&&P[n].pid!==m.pid)return c.send({t:'msg',v:'الاسم مستخدم، حدّث الصفحة واختر غيره'});
       let a=clean(m.av);
       if(taken(n).includes(a[0])){if(!P[n])return c.send({t:'taken',v:taken(n)});a=P[n].av}
       P[n]=P[n]||{score:0};P[n].c=c;c.n=n;P[n].av=a;P[n].pid=m.pid;
       if(!phones&&!cfg.ctl){c.send(isBoss?{t:'setup'}:{t:'msg',v:'دخلت ✔️ انتظر'});return}
-      if(phase==='lobby')lobby();else{sync(n);if(isBoss)draw()}
+      if(phase==='lobby')lobby();else{sync(n);if(isBoss){if(scoring)bossStep();else draw()}}
       return;
     }
     if(!phones&&c===bossC){
@@ -1740,6 +1749,7 @@ function host(phones,saved){
         if(!cfg.play){delete P[c.n];c.n=undefined;boss({t:'msg',v:'أنت المقدّم، التحكم من الشاشة الكبيرة'})}
         lobby();return}
       if(m.t==='home'&&cfg.ctl==='phone'){if(c===bossC)toLobby();return}
+      if(m.t==='step'&&cfg.ctl==='phone'){if(!paused){if(m.v==='next'&&scoring)nextFn();else if(m.v==='skip'&&!scoring&&phase==='reveal')showFn()}return}
       if(m.t==='pause'&&cfg.ctl==='phone'){if(!scoring)setPause(!!m.v,c.n||'#boss');return}
       if(cfg.ctl==='phone'){
         if(m.t==='set'&&phase==='lobby'){
@@ -1948,7 +1958,9 @@ function host(phones,saved){
     clock(t,reveal,sec?()=>{if(shown()===last)return;last=shown();if(phones)names().forEach(n=>P[n].vote==null&&send(n,{t:'clues',h:clues()}));else draw()}:null);draw();
   }
   // وقت عرض النتيجة والنقاط يزيد مع عدد اللاعبين
-  const showTime=base=>base+Math.ceil(Math.max(2,names().length)/2);
+  let showFn=null,nextFn=null;
+  // التحكم من جوال المقدّم: أزرار «أظهر النتيجة» و«التالي» توصل له
+  const bossStep=()=>{if(!phones&&cfg.ctl==='phone'&&(scoring||phase==='reveal'))boss({t:'host',b:scoring?'next':'skip'})};
   function reveal(){
     phase='reveal';clearInterval(timer);if(cfg.kind==='type')opts=[{text:qs[i][1],by:[]}];
     const before={};names().forEach(n=>before[n]=P[n].score);
@@ -1961,19 +1973,20 @@ function host(phones,saved){
     names().forEach(sync);draw();
     const done=()=>{scores(()=>{i++;const pts=cfg.end==='points',over=pts?names().some(n=>P[n].score>=cfg.target):i>=qs.length;
       if(!over){if(i>=qs.length){const old=qs;deal();qs=old.concat(qs)}turn()}else{i--;phase='end';const top=Math.max(...names().map(n=>P[n].score));names().forEach(n=>{if(top&&P[n].score===top)P[n].wins=(P[n].wins||0)+1});clearInterval(timer);ring(0);draw()}})};
-    clock(showTime(4),done);
+    // ما فيه وقت: ما يصير شي إلا إذا انضغط الزر
+    left=total=0;ring(0);showFn=done;
     // زر «أظهر النتيجة» عند اللي ماسك اللعبة
     if(phones||cfg.ctl!=='phone'){const dk=app.querySelector('.dock');dk.classList.remove('empty');dk.insertAdjacentHTML('beforeend','<button type="button" id="skip">أظهر النتيجة</button>');
-      document.getElementById('skip').onclick=()=>{if(phase==='reveal'&&!scoring&&!paused){clearInterval(timer);done()}}}
+      document.getElementById('skip').onclick=()=>{if(phase==='reveal'&&!scoring&&!paused)done()}}
   }
   function scores(next){
     scoring=next;clearInterval(timer);ring(0);pauseButton(null);
     const top=cfg.end==='points'?Math.max(cfg.target,...names().map(n=>P[n].score)):Math.max(qs.length*({speed:2*Math.max(1,names().length-1),type:20,secret:5}[cfg.kind]||3),...names().map(n=>P[n].score)),pc=v=>Math.round(100*v/top);
     const h=names().sort((a,b)=>P[b].score-P[a].score).map(n=>{const g=P[n].gain||0,v=P[n].score;
       return`<div class="sr">${av(P[n].av,48)}<div class="sm"><div class="sn"><b>${esc(n)}</b>${g?`<em class="gain">+${g}</em>`:''}<span class="sc" data-from="${v-g}" data-to="${v}">${v}</span></div><div class="bar"><i style="width:${pc(v-g)}%" data-w="${pc(v)}"></i></div></div></div>`}).join('');
-    boardH=h;const go=()=>{clearInterval(timer);scoring=null;hideBoard();next()};
-    showBoard(h,false);clock(showTime(4),go);
-    if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));
+    boardH=h;const go=()=>{scoring=null;hideBoard();next()};nextFn=go;left=total=0;
+    showBoard(h,phones||cfg.ctl!=='phone'?go:null);
+    if(phones)names().forEach(n=>n!==mine&&send(n,{t:'board',h}));else bossStep();
   }
   function status(){
     const run=phase==='write'||phase==='vote';
@@ -1991,7 +2004,7 @@ function host(phones,saved){
       const cat=cfg.kind==='secret'?null:catOf(qs[i][0]),ri=opts.findIndex(o=>norm(o.text)===norm(qs[i][1]));
       h+=`<div class="tab">الإجابة هي</div><div class="card ok answer"><b>${esc(qs[i][1])}</b><div class="pins">${names().filter(n=>ri>=0&&P[n].vote===ri).map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`;
       const rest=opts.map((o,k)=>{if(k===ri||(!names().some(n=>P[n].vote===k)&&!o.by.length))return'';const good=norm(o.text)===norm(qs[i][1]);const who=names().filter(n=>P[n].vote===k).sort((a,b)=>cfg.kind==='speed'?P[a].at-P[b].at:P[b].left-P[a].left);
-        return`<div class="card ${good?'ok':''}">${esc(o.text)}${!good&&cfg.kind==='bluff'?`<br><small>خدعة: ${o.by.map(esc).join('، ')||'🤖 الكمبيوتر'}</small>`:''}<div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('');
+        return`<div class="card ${good?'ok':''}"><div class="txt"><span>${esc(o.text)}</span>${!good&&cfg.kind==='bluff'?`<small>خدعة: ${o.by.map(esc).join('، ')||'الكمبيوتر'}</small>`:''}</div><div class="pins">${who.map(n=>`<span title="${esc(n)}">${av(P[n].av,44)}</span>`).join('')}</div></div>`}).join('');
       // لوحة تحت فيها باقي الخيارات وزر «أظهر النتيجة»
       h+=`<div class="dock${rest?'':' empty'}">${rest?`<div class="ans">${rest}</div>`:''}</div>`;
     }
@@ -2007,7 +2020,7 @@ function host(phones,saved){
     if(phase==='end'&&!phones&&cfg.ctl==='phone')app.querySelectorAll('#nx,#fresh').forEach(x=>x.style.display='none');
     pauseButton(phase==='end'||(!phones&&cfg.tv!=='host')?null:()=>setPause(true,phones?mine:null));
     const nx=document.getElementById('nx');
-    if(!phones&&cfg.ctl==='phone')boss({t:'bx',end:phase==='end',playing:!!P[bossC?.n]});
+    if(!phones&&cfg.ctl==='phone'){boss({t:'bx',end:phase==='end',playing:!!P[bossC?.n]});bossStep()}
     if(nx){nx.onclick=()=>{names().forEach(n=>P[n].score=0);deal();i=0;turn()};document.getElementById('fresh').onclick=()=>{names().forEach(n=>P[n].wins=0);clearInterval(timer);scoring=null;last='';phase='lobby';lobby()}}
   }
 }
@@ -2043,7 +2056,7 @@ function player(code){
         if(m.t==='kicked'){out=true;tool.fb=tool.ask=tool.link=null;leaveRoom=null;store('join',null);history.replaceState(null,'',location.href.split('#')[0]);ring(0);pauseButton(null);overlay(false);hideBoard();back.hidden=true;
           ['mine','others'].forEach(x=>document.getElementById(x).innerHTML='');document.getElementById('cnt').textContent='';
           app.className='';app.innerHTML='<h1>طلّعك صاحب الغرفة</h1><button type="button" onclick="location.reload()">رجوع للبداية</button>';return}
-        if(['write','vote','turn','res','board','st','bx','pause'].includes(m.t)||(m.t==='msg'&&m.run))live=true;else if(['wait','ctl','setup'].includes(m.t))live=false;
+        if(['write','vote','turn','res','board','st','bx','pause','host'].includes(m.t)||(m.t==='msg'&&m.run))live=true;else if(['wait','ctl','setup'].includes(m.t))live=false;
         if(['setup','ctl','bx'].includes(m.t))tool.isBoss=true;else if(m.t==='wait')tool.isBoss=false;
         if(m.t==='info'){const el=document.querySelector('#app .info');if(el)el.outerHTML=m.h;return}
         if(['setup','ctl','wait','msg','res','bx','write','vote','turn'].includes(m.t))back.hidden=!(['setup','ctl','wait'].includes(m.t)||(m.t==='bx'&&m.end)||(['msg','res'].includes(m.t)&&!m.run));
