@@ -1241,6 +1241,7 @@ const isName=w=>NAMES.has(w)||(/^(ال|ابو|بو|ام)/.test(w)&&NAMES.has(w.r
 const okName=n=>{const v=n.trim();if(!/^[\u0621-\u0652 ]{2,14}$/.test(v))return false;const w=fold(v).split(/ +/);
   return w.every((x,i)=>isName(x)||(i>0&&w[i-1]==='عبد'&&isName(x.replace(/^ال/,''))))&&!/^(عبد|ابو|بو|ام|بن|بنت|الله|الدين|الرحمن)$/.test(w.join(' '))};
 let quitting=false;
+let curUrl=location.href;const setUrl=u=>{curUrl=u;history.replaceState(history.state,'',u)};
 const store=(k,v)=>{try{if(quitting&&v&&k==='host')return v;if(v===null)sessionStorage.removeItem(k);else if(v!==undefined){sessionStorage.setItem(k,JSON.stringify(v));if(k==='host'||k==='join')localStorage.setItem('last',JSON.stringify({k,v}))}return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
 let editing=false,myAv;
 
@@ -1866,7 +1867,7 @@ function host(phones,saved){
   let opened=false;
   // بعد ما تنفتح الغرفة، انقطاع الخادم ما يوقف اللعب: نرجع نتصل بالخلفية
   peer.on('error',e=>{if(opened)return;const again=e.type==='unavailable-id';app.innerHTML=`<p>${again?'نرجع نفتح الغرفة...':'صار خطأ في الاتصال، تأكد من النت'}</p>`+(again?'':'<button type="button" onclick="location.reload()">حاول مرة ثانية</button>');if(again)setTimeout(()=>location.reload(),3000)});
-  if(saved){Object.assign(cfg,saved.cfg);if(!playable(cfg.kind)){cfg.kind='speed';cfg.picked=false}cfg.cats=use0();if(!cfg.cats.length)cfg.cats=allowed(cfg.kind);mine=saved.mine;for(const n in saved.players)P[n]={...saved.players[n],c:n===mine?local:{open:false,send(){}}};local.n=mine}
+  if(saved){Object.assign(cfg,saved.cfg);if(!playable(cfg.kind)){cfg.kind='speed';cfg.picked=false}cfg.cats=use0();if(!cfg.cats.length)cfg.cats=allowed(cfg.kind);mine=saved.mine;for(const n in saved.players)P[n]={...saved.players[n],c:n===mine?local:{open:false,send(){}}};local.n=mine||undefined}
   const keep=()=>store('host',{phones,code,cfg,mine,players:Object.fromEntries(Object.keys(P).map(n=>{const{c,...x}=P[n];return[n,x]}))});
   peer.on('open',()=>{const first=!opened;opened=true;if(first)lobby()});
   peer.on('disconnected',()=>setTimeout(()=>{try{if(peer.disconnected&&!peer.destroyed)peer.reconnect()}catch(e){}},2000));
@@ -2155,14 +2156,14 @@ function host(phones,saved){
     clearInterval(timer);if(phase==='reveal'||phase==='end')last='<h2>نتيجة آخر لعبة</h2>'+(cfg.teams?`<div class="tms">${teams().map(x=>`<span class="tm${x.t}">${TEAMS[x.t]}: ${x.score}</span>`).join('')}</div>`:'')+boxes();
     phase='lobby';setPause(false);lobby();return true;
   }
-  const toMenu=()=>{const go=()=>{quitting=true;store('host',null);sessionStorage.setItem('go','menu');history.replaceState(null,'',location.href.split('#')[0]);location.reload()};
+  const toMenu=()=>{const go=()=>{quitting=true;store('host',null);sessionStorage.setItem('go','menu');setUrl(location.href.split('#')[0]);location.reload()};
     if(on().some(n=>n!==mine))ask('تقفل الغرفة وترجع؟',go);else go();return true};
   let redo=null;
   function stepBack(){
     if(!cfg.picked&&cfg.chg){cfg.chg=0;cfg.picked=true;lobby();return true}
     if(phones){
       if(!mine)return toMenu();
-      if(!cfg.picked){redo={name:mine,av:P[mine].av};delete P[mine];mine='';local.n=undefined;lobby();return true}
+      if(!cfg.picked){redo={name:mine,av:P[mine].av};delete P[mine];mine='';local.n=undefined;keep();lobby();return true}
       cfg.picked=false;lobby();return true}
     if(cfg.ctl==='phone')return false;
     if(!cfg.ctl)return toMenu();
@@ -2293,7 +2294,7 @@ function player(code){
       c.on('data',m=>{
         if(out)return;
         if(m.t==='who')return showKick(m.ps,n=>c.send({t:'kick',n}));
-        if(m.t==='kicked'){out=true;tool.fb=tool.ask=tool.link=null;leaveRoom=null;store('join',null);history.replaceState(null,'',location.href.split('#')[0]);ring(0);pauseButton(null);overlay(false);hideBoard();back.hidden=true;
+        if(m.t==='kicked'){out=true;tool.fb=tool.ask=tool.link=null;leaveRoom=null;store('join',null);setUrl(location.href.split('#')[0]);ring(0);pauseButton(null);overlay(false);hideBoard();back.hidden=true;
           ['mine','others'].forEach(x=>document.getElementById(x).innerHTML='');document.getElementById('cnt').textContent='';
           app.className='';app.innerHTML='<h1>طلّعك صاحب الغرفة</h1><button type="button" onclick="location.reload()">رجوع للبداية</button>';return}
         if(['write','vote','turn','res','board','st','bx','pause','host'].includes(m.t)||(m.t==='msg'&&m.run))live=true;else if(['wait','ctl','setup'].includes(m.t))live=false;
@@ -2322,7 +2323,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tool.aw
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,summary');if(!b||b.disabled)return;sndOn();if(b.matches(TAPS))sfx('tap');b.classList.add('prs');const t=Date.now();
   const up=()=>{['pointerup','pointercancel'].forEach(k=>removeEventListener(k,up,true));setTimeout(()=>b.classList.remove('prs'),Math.max(0,130-(Date.now()-t)))};
   ['pointerup','pointercancel'].forEach(k=>addEventListener(k,up,true))},true);
-function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}quitting=true;store('host',null);store('join',null);sessionStorage.setItem('go','home');history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
+function leaveAll(){if(leaveRoom){leaveRoom();leaveRoom=null;return setTimeout(leaveAll,400)}quitting=true;store('host',null);store('join',null);sessionStorage.setItem('go','home');setUrl(location.href.split('#')[0]);location.reload()}
 /* طرد لاعب + اقتراح أو شكوى */
 // زر الصندوق ما يطلع إلا في جهاز دخّل كلمة السر الصح (من رابط فيه ?dev)
 const isDev=()=>{try{return localStorage.getItem('devok')==='1'}catch(e){return false}};
@@ -2453,7 +2454,7 @@ let inHost=false,hostBack=null;
 back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();
   // الشاشة والتحكم من الجوال: السهم يقفل الغرفة ويرجع للشاشة الرئيسية
   if(inHost&&tool.hide?.())return ask('تقفل الغرفة وتطلع للشاشة الرئيسية؟',leaveAll);
-  if(app.querySelector('#j')){history.replaceState(null,'',location.href.split('#')[0]);return enterCode()}
+  if(app.querySelector('#j')){setUrl(location.href.split('#')[0]);return enterCode()}
   if(!inHost&&editing&&lastView&&app.querySelector('#ok')){editing=false;return view(...lastView)}
   if(!inHost&&bossPrev){const t=app.querySelector(`.ctl.picking [data-kind="${bossPrev}"]`);if(t)return t.click()}
   if(!inHost){const c=app.querySelector('.ctl .chg');if(c)return c.click()}
@@ -2463,8 +2464,9 @@ back.onclick=()=>{if(app.querySelector('.pair.enter'))return menu();
 let atMenu=false;
 function isBig(){return Math.min(screen.width,screen.height)>=600||(screen.width>screen.height&&screen.width>=900&&!navigator.maxTouchPoints)}
 /* زر أو سحبة الرجوع في الجوال: ترجع خطوة داخل اللعبة وآخرها شاشة البداية */
+// كروم يتجاهل أي خطوة رجوع تنضاف بدون لمسة، ويطلع من الصفحة. فنجهز ٨ خطوات مع كل لمسة بدل ما نضيفها وقت الرجوع
 const atStart=()=>!!app.querySelector('.title');
-const guard=()=>{if(!atStart()&&!history.state?.g)history.pushState({g:1},'')};
+const guard=()=>{if(!atStart())for(let g=history.state?.g||0;g<8;)history.pushState({g:++g},'')};
 addEventListener('click',()=>setTimeout(guard),true);
 // زر «تم» في الكيبورد يضغط زر الصفحة
 addEventListener('keydown',e=>{const b=e.key==='Enter'&&{a:'s',n:'j',c:'j',hn:'nxt',en:'ok'}[e.target.id];if(b&&!document.getElementById('pop')){e.preventDefault();document.getElementById(b)?.click()}});
@@ -2473,8 +2475,14 @@ let awake=null;
 const stayOn=()=>{if(awake||!navigator.wakeLock||document.hidden||atStart())return;awake=1;navigator.wakeLock.request('screen').then(l=>{awake=l;l.onrelease=()=>awake=null}).catch(()=>awake=null)};
 addEventListener('click',stayOn);document.addEventListener('visibilitychange',stayOn);
 addEventListener('popstate',()=>{
-  if(atStart())return;
-  history.pushState({g:1},'');
+  const g=history.state?.g||0;
+  // من الصفحة الأولى: الرجوع يطلع من اللعبة على طول
+  if(atStart()){if(g){history.go(-g-1);setTimeout(()=>history.go(-g),400)}return}
+  history.replaceState(history.state,'',curUrl);
+  if(!g)history.pushState({g:1},'');
+  goBack();
+});
+function goBack(){
   const open=document.getElementById('dd')||document.getElementById('pop');
   if(open)return open.remove();
   if(inHost&&tool.hide?.())return back.onclick();
@@ -2482,6 +2490,14 @@ addEventListener('popstate',()=>{
   const prev=document.getElementById('prev');
   if(inHost&&back.hidden){if(prev&&prev.offsetParent)return prev.click();return ask('توقف وترجع؟',()=>back.onclick())}
   back.onclick();
+}
+// إذا الرجوع حمّل الصفحة من جديد والغرفة رجعت مثل ما هي: نسوي خطوة الرجوع بعد ما تفتح
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('hid',Date.now())}catch(e){}});
+addEventListener('pageshow',e=>{
+  let t=0;try{t=+sessionStorage.getItem('hid')||0;if(e.persisted){sessionStorage.setItem('bkf','1');return location.reload()}}catch(x){}
+  const again=sessionStorage.getItem('bkf');sessionStorage.removeItem('bkf');
+  if(!again&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'||Date.now()-t>4000||!(store('host')||store('join')))return;
+  let n=0;const w=setInterval(()=>{if(++n>40)return clearInterval(w);if(app.querySelector('.tk,.foot,.plist,#mk,#nx0')){clearInterval(w);goBack()}},200);
 });
 if(location.protocol!=='https:'||!window.Peer){
   app.innerHTML='<h1>اللعبة ما تشتغل من الملف</h1><p>لا تفتح index.html من الواتساب. ارفعه على استضافة، وافتح الرابط اللي يبدأ بـ https في قوقل كروم، وتأكد إن الإنترنت شغال</p>';
